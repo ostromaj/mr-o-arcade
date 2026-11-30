@@ -97,6 +97,11 @@
       <span class="spacer"></span>
       <button class="danger" id="clearOld">Clear old daily boards</button>
     </div>
+    <div class="row" style="margin-top:10px">
+      <span class="muted" style="color:var(--muted)">Every game makes a small "run ticket" so scores can be checked. Tickets older than a day are useless, so clear them now and then.</span>
+      <span class="spacer"></span>
+      <button class="danger" id="clearRuns">Clear old run tickets</button>
+    </div>
   </div>
 </div>
 
@@ -188,12 +193,22 @@ async function loadRows() {
     tb.innerHTML = rows.length ? rows.map((x, i) => `<tr>
         <td>${i + 1}</td><td>${esc(x.n)}</td><td class="num">${esc(showScore(game, x.s))}</td>
         <td class="when">${x.t ? new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</td>
-        <td style="text-align:right"><button class="danger" data-del="${esc(x.id)}" data-name="${esc(x.n)}" ${user ? '' : 'disabled'}>Delete</button></td></tr>`).join('')
+        <td style="text-align:right"><button class="danger" data-ban="${esc(x.id)}" data-name="${esc(x.n)}" ${user ? '' : 'disabled'} title="Delete this score and block this player from posting again">Ban</button> <button class="danger" data-del="${esc(x.id)}" data-name="${esc(x.n)}" ${user ? '' : 'disabled'}>Delete</button></td></tr>`).join('')
       : `<tr><td colspan="5" class="empty">No scores on ${esc(boardLabel(board))} for ${esc(GAMES[game])}.</td></tr>`;
   } catch (e) { tb.innerHTML = `<tr><td colspan="5" class="empty">${esc(explain(e))}</td></tr>`; }
 }
 
 $('rows').onclick = async e => {
+  const ban = e.target.closest('button[data-ban]');
+  if (ban) {
+    if (!confirm(`Ban "${ban.dataset.name}"?\n\nThis deletes the score and blocks that player from posting on any game.\n(They could get around it by clearing their browser data, but it stops casual cheaters.)`)) return;
+    try {
+      await fd.set(fd.ref(db, `lbban/${ban.dataset.ban}`), true);
+      await fd.remove(r(`${board}/${ban.dataset.ban}`));
+      msg(`Banned ${ban.dataset.name}.`, 'ok'); loadRows();
+    } catch (err) { msg(explain(err), 'err'); }
+    return;
+  }
   const b = e.target.closest('button[data-del]');
   if (!b) return;
   if (!confirm(`Delete "${b.dataset.name}" from the ${GAMES[game]} ${boardLabel(board)} board?`)) return;
@@ -216,6 +231,18 @@ $('clearOld').onclick = async () => {
   if (!confirm(`Clear ${old.length} old daily board${old.length === 1 ? '' : 's'} for ${GAMES[game]}? Today's and all-time stay.`)) return;
   try { const up = {}; old.forEach(k => { up[k] = null; }); await fd.update(r(''), up); msg(`Cleared ${old.length} old daily board${old.length === 1 ? '' : 's'}.`, 'ok'); loadBoards(); }
   catch (err) { msg(explain(err), 'err'); }
+};
+
+$('clearRuns').onclick = async () => {
+  if (!user) return msg('Sign in first.', 'err');
+  try {
+    const snap = await fd.get(fd.ref(db, 'runs'));
+    const cut = Date.now() - 864e5, up = {}; let n = 0;
+    snap.forEach(u => { u.forEach(run => { const v = run.val() || {}; if (!(v.st > cut)) { up[`${u.key}/${run.key}`] = null; n++; } }); });
+    if (!n) return msg('No old run tickets.', 'ok');
+    await fd.update(fd.ref(db, 'runs'), up);
+    msg(`Cleared ${n.toLocaleString('en-US')} old run ticket${n === 1 ? '' : 's'}.`, 'ok');
+  } catch (err) { msg(explain(err), 'err'); }
 };
 
 boot();
