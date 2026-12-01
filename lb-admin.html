@@ -43,6 +43,15 @@
   .pg.all { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
   .spark { display: flex; align-items: flex-end; gap: 2px; height: 26px; margin-top: 8px; }
   .spark i { flex: 1; background: color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 2px 2px 0 0; min-height: 2px; }
+#pending{display:grid;gap:8px;margin-top:10px}
+.rv-empty{color:var(--muted);margin:6px 0 0;font-size:14px}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.rv b{font-size:16px}.rv .meta{color:var(--muted);font-size:13px}.rv .btns{display:flex;gap:6px;grid-row:span 2}
+.rv .warn{color:#ff9a7a}
+.rv-lines{margin-top:14px}.rv-lines summary{cursor:pointer;font-weight:700}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.rv-grid label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.rv-grid input{width:96px;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;text-align:right}
 </style>
 </head>
 <body>
@@ -58,6 +67,17 @@
       <button id="signOut" class="hidden">Sign out</button>
     </div>
     <p id="msg"></p>
+  </div>
+
+  <div class="panel" id="reviewPanel">
+    <div class="row"><strong>🛡️ Needs your approval</strong><span class="spacer"></span><button id="refreshReview">Refresh</button></div>
+    <div id="pending"><p class="rv-empty">Sign in to see scores waiting for approval.</p></div>
+    <details class="rv-lines">
+      <summary>Review lines: scores above these wait for you</summary>
+      <p style="color:var(--muted);font-size:13px;margin:8px 0">Anything above a game's line goes here instead of the public board. The database enforces it, so DevTools can't skip it. Approving a score moves the line up to that score automatically.</p>
+      <div class="rv-grid" id="lines"></div>
+      <div class="row" style="margin-top:10px"><button id="linesFromRecords">Set every line to the current #1 score</button><span class="spacer"></span><button class="primary" id="saveLines">Save lines</button></div>
+    </details>
   </div>
 
   <div class="panel">
@@ -157,6 +177,7 @@ async function boot() {
       $('signOut').classList.toggle('hidden', !u);
       loadBoards();
       loadPlayers();
+      loadReview();
     });
   } catch (e) { console.error(e); msg("Couldn't load Firebase. Check your connection.", 'err'); }
 }
@@ -172,6 +193,63 @@ $('boardSel').onchange = e => { board = e.target.value; loadRows(); };
 $('refresh').onclick = () => loadBoards();
 
 const r = p => fd.ref(db, `leaderboards/${game}${p ? '/' + p : ''}`);
+
+// ---------- approval list ----------
+let lines = {};
+async function loadReview() {
+  if (!user) { $('pending').innerHTML = '<p class="rv-empty">Sign in to see scores waiting for approval.</p>'; $('lines').innerHTML = ''; return; }
+  try {
+    const [pSnap, cSnap] = await Promise.all([fd.get(fd.ref(db, 'lbpending')), fd.get(fd.ref(db, 'lbcfg'))]);
+    lines = {}; cSnap.forEach(g => { const v = g.child('rl').val(); if (typeof v === 'number') lines[g.key] = v; });
+    const items = [];
+    pSnap.forEach(g => g.forEach(b => b.forEach(u => { const v = u.val() || {}; items.push({ g: g.key, b: b.key, u: u.key, n: v.n, s: v.s, r: v.r, t: v.t }); })));
+    // how long was the run? (from its ticket)
+    await Promise.all(items.map(async it => { try { const st = (await fd.get(fd.ref(db, `runs/${it.u}/${it.r}/st`))).val(); it.secs = st && it.t ? Math.round((it.t - st) / 1000) : null; } catch (e) { it.secs = null; } }));
+    items.sort((a, b) => (b.t || 0) - (a.t || 0));
+    const when = ms => ms ? new Date(ms).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+    $('pending').innerHTML = items.length ? items.map((it, i) => `<div class="rv"><div><b>${esc(it.n)}</b> · ${esc(GAMES[it.g] || it.g)} · <b>${esc(String(showScore(it.g, it.s)))}</b></div>
+      <div class="btns"><button class="primary" data-ok="${i}" title="Put it on the board">✅ Approve</button><button class="danger" data-no="${i}" title="Throw it out">❌ Reject</button></div>
+      <div class="meta">${it.b === 'all' ? 'All-time' : 'Today'} board · ${when(it.t)} · line is ${esc(String(showScore(it.g, lines[it.g] ?? '?')))}${it.secs != null ? ` · run lasted <span class="${it.secs < 30 ? 'warn' : ''}">${it.secs}s</span>` : ''}</div></div>`).join('')
+      : '<p class="rv-empty">Nothing waiting. 🎉</p>';
+    $('pending').onclick = async e => {
+      const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'); if (!ok && !no) return;
+      const it = items[+(ok || no).dataset[ok ? 'ok' : 'no']];
+      try {
+        const up = { [`lbpending/${it.g}/${it.b}/${it.u}`]: null };
+        if (ok) {
+          up[`leaderboards/${it.g}/${it.b}/${it.u}`] = { n: it.n, s: it.s, r: it.r, t: fd.serverTimestamp() };
+          if (it.b === 'all' && !(lines[it.g] >= it.s)) up[`lbcfg/${it.g}/rl`] = it.s;   // the new record becomes the line
+        }
+        await fd.update(fd.ref(db), up);
+        msg(ok ? `Approved ${it.n}'s ${showScore(it.g, it.s)}.` : `Rejected ${it.n}'s ${showScore(it.g, it.s)}.`, 'ok');
+        loadReview(); if (ok) loadBoards();
+      } catch (err) { msg(explain(err), 'err'); }
+    };
+    renderLines();
+  } catch (e) { console.error(e); $('pending').innerHTML = `<p class="rv-empty">${/permission/i.test(String(e)) ? 'Publish the new Firebase rules to turn on approvals.' : "Couldn't load the approval list."}</p>`; }
+}
+function renderLines() {
+  $('lines').innerHTML = Object.keys(GAMES).map(g => `<label>${esc(GAMES[g])}<input type="number" min="0" step="1" data-line="${g}" value="${lines[g] ?? ''}" placeholder="off"></label>`).join('');
+}
+$('refreshReview').onclick = () => loadReview();
+$('linesFromRecords').onclick = async () => {
+  if (!user) return msg('Sign in first.', 'err');
+  try {
+    for (const g of Object.keys(GAMES)) {
+      const snap = await fd.get(fd.query(fd.ref(db, `leaderboards/${g}/all`), fd.orderByChild('s'), fd.limitToLast(1)));
+      let top = null; snap.forEach(c => { top = c.val().s; });
+      if (top != null) document.querySelector(`[data-line="${g}"]`).value = top;
+    }
+    msg('Filled in each game\'s current #1 score. Check them, then hit Save lines.', 'ok');
+  } catch (e) { msg(explain(e), 'err'); }
+};
+$('saveLines').onclick = async () => {
+  if (!user) return msg('Sign in first.', 'err');
+  const up = {};
+  document.querySelectorAll('[data-line]').forEach(i => { const v = i.value.trim(); up[`lbcfg/${i.dataset.line}/rl`] = v === '' ? null : Math.max(0, Math.floor(Number(v))); });
+  try { await fd.update(fd.ref(db), up); msg('Review lines saved. Scores above them now wait for you.', 'ok'); loadReview(); }
+  catch (e) { msg(explain(e), 'err'); }
+};
 
 async function loadBoards() {
   document.querySelectorAll('#games button').forEach(b => b.classList.toggle('on', b.dataset.g === game));
