@@ -66,6 +66,12 @@
   </div>
 
   <div class="panel">
+    <div class="row"><strong>👥 Different players</strong><span class="spacer"></span><span style="color:var(--muted);font-size:13px">One per device · bars = last 14 days</span><button id="refreshPlayers">Refresh</button></div>
+    <div class="plays-grid" id="players"><div class="pg"><div class="g">Sign in to see players.</div></div></div>
+    <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Counts every device that started a game, whether or not they saved a name. "Plays each" = how many runs the average player did. That's your stickiness number. Counting began Nov 30, 2026.</p>
+  </div>
+
+  <div class="panel">
     <div class="row" id="games">
       <span class="label">Game</span>
       <button data-g="biscuit">Biscuit Bake-Off</button>
@@ -98,7 +104,7 @@
       <button class="danger" id="clearOld">Clear old daily boards</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <span class="muted" style="color:var(--muted)">Every game makes a small "run ticket" so scores can be checked. Tickets older than a day are useless, so clear them now and then.</span>
+      <span class="muted" style="color:var(--muted)">Every game makes a small "run ticket" so scores can be checked and players counted. Clearing removes tickets older than 30 days.</span>
       <span class="spacer"></span>
       <button class="danger" id="clearRuns">Clear old run tickets</button>
     </div>
@@ -150,6 +156,7 @@ async function boot() {
       $('signIn').classList.toggle('hidden', !!u);
       $('signOut').classList.toggle('hidden', !u);
       loadBoards();
+      loadPlayers();
     });
   } catch (e) { console.error(e); msg("Couldn't load Firebase. Check your connection.", 'err'); }
 }
@@ -237,9 +244,9 @@ $('clearRuns').onclick = async () => {
   if (!user) return msg('Sign in first.', 'err');
   try {
     const snap = await fd.get(fd.ref(db, 'runs'));
-    const cut = Date.now() - 864e5, up = {}; let n = 0;
+    const cut = Date.now() - 30 * 864e5, up = {}; let n = 0;
     snap.forEach(u => { u.forEach(run => { const v = run.val() || {}; if (!(v.st > cut)) { up[`${u.key}/${run.key}`] = null; n++; } }); });
-    if (!n) return msg('No old run tickets.', 'ok');
+    if (!n) return msg('No run tickets older than 30 days.', 'ok');
     await fd.update(fd.ref(db, 'runs'), up);
     msg(`Cleared ${n.toLocaleString('en-US')} old run ticket${n === 1 ? '' : 's'}.`, 'ok');
   } catch (err) { msg(explain(err), 'err'); }
@@ -272,6 +279,41 @@ async function watchPlays() {
     e => { $('plays').innerHTML = `<div class="pg"><div class="g">${/permission/i.test(String(e)) ? 'Play counts are off: add the "plays" rules in Firebase.' : "Couldn't load play counts."}</div></div>`; });
 }
 watchPlays();
+
+// ---------- different players (from run tickets: runs/<player>/<run> = { g, st }) ----------
+let playersBusy = false;
+async function loadPlayers() {
+  if (!user) { $('players').innerHTML = '<div class="pg"><div class="g">Sign in to see players.</div></div>'; return; }
+  if (playersBusy) return; playersBusy = true;
+  $('players').innerHTML = '<div class="pg"><div class="g">Counting…</div></div>';
+  try {
+    const snap = await fd.get(fd.ref(db, 'runs'));
+    const days = dayKeys(14), today = days[days.length - 1], week = new Set(days.slice(-7));
+    const dayOf = ms => { const x = new Date(ms); return x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0'); };
+    // who[game][day] = Set of players; runs[game][day] = number of runs
+    const who = {}, runs = {}, games = [...Object.keys(GAMES), '_all'];
+    games.forEach(g => { who[g] = {}; runs[g] = {}; days.forEach(d => { who[g][d] = new Set(); runs[g][d] = 0; }); });
+    snap.forEach(u => { u.forEach(run => {
+      const v = run.val() || {}; if (!v.st || !GAMES[v.g]) return;
+      const d = dayOf(v.st); if (!who[v.g][d]) return;
+      for (const g of [v.g, '_all']) { who[g][d].add(u.key); runs[g][d]++; }
+    }); });
+    const fmt = n => (n || 0).toLocaleString('en-US');
+    const card = (g, cls) => {
+      const vals = days.map(d => who[g][d].size), max = Math.max(1, ...vals);
+      const wk = new Set(); days.forEach(d => { if (week.has(d)) who[g][d].forEach(p => wk.add(p)); });
+      const tp = who[g][today].size, each = tp ? (runs[g][today] / tp) : 0;
+      return `<div class="pg ${cls}"><div class="g">${esc(g === '_all' ? 'All games' : GAMES[g])}</div><div class="t">${fmt(tp)}</div>` +
+        `<div class="d"><b>today</b> · ${fmt(wk.size)} this week</div><div class="d">${tp ? each.toFixed(1) : '–'} plays each today</div>` +
+        `<div class="spark" title="Different players, last 14 days">${vals.map((v, i) => `<i style="height:${Math.round(v / max * 100)}%" title="${days[i].slice(4, 6)}/${days[i].slice(6)}: ${v} players, ${runs[g][days[i]]} plays"></i>`).join('')}</div></div>`;
+    };
+    $('players').innerHTML = card('_all', 'all') + Object.keys(GAMES).map(g => card(g, '')).join('');
+  } catch (e) {
+    console.error(e);
+    $('players').innerHTML = `<div class="pg"><div class="g">${/permission/i.test(String(e)) ? 'Sign in with your Google account to see players.' : "Couldn't load players."}</div></div>`;
+  } finally { playersBusy = false; }
+}
+$('refreshPlayers').onclick = () => loadPlayers();
 </script>
 </body>
 </html>
