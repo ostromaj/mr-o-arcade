@@ -126,6 +126,19 @@
     border-bottom: 2px solid var(--line);
   }
   .art svg { width: 84px; height: 84px; }
+  /* gift-wrapped card (Polish Parlor): pink ribbon + big bow */
+  .card.gift { position: relative; overflow: visible; }
+  .card.gift .art { border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0; }
+  .card.gift::before, .card.gift::after { content: ""; position: absolute; z-index: 1; pointer-events: none; background: linear-gradient(90deg,#ff4f9a,#ff8fc4 45%,#ff4f9a); box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+  .card.gift::before { top: 0; bottom: 0; right: 34px; width: 22px; }
+  .card.gift::after { left: 0; right: 0; top: 98px; height: 20px; background: linear-gradient(180deg,#ff4f9a,#ff8fc4 45%,#ff4f9a); }
+  .card.gift .bow { position: absolute; z-index: 2; right: -26px; top: 50px; width: 142px; height: 106px; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); transition: transform .25s ease; }
+  .card.gift:hover .bow, .card.gift:focus-visible .bow { transform: rotate(-8deg) scale(1.06); }
+  .card.gift .body { padding-right: 70px; position: relative; z-index: 2; }
+  .card.gift .new { position: absolute; z-index: 3; top: 10px; left: 10px; background: #ff4f9a; color: #fff; font-family: "Press Start 2P", monospace; font-size: 10px; padding: 6px 8px; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { .card.gift .bow { transition: none; } }
+  @media (max-width: 600px) { .card.gift .bow { right: -4px; } }
+
 
   .body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
   .topic {
@@ -787,6 +800,32 @@
             <p>Blast, suds and squeegee a filthy rug, push the muck into the gutter, then vacuum it into perfect stripes. Race today's Daily Rug, hunt for Mythic rugs, and show off your favorites in your own room.</p>
             <div class="tags"><span>Solo</span><span>Phone or computer</span><span>Daily Rug</span><span>Saves progress</span></div>
             <div class="plays" data-game="rugclean"><b>0</b> PLAYS</div>
+            <div class="play">PLAY ▸</div>
+          </div>
+        </a>
+
+        <a class="card fun gift" href="https://ostromaj.github.io/nail_game/">
+          <span class="new">NEW!</span>
+          <svg class="bow" viewBox="0 0 104 78" aria-hidden="true">
+            <path d="M52 40C40 18 14 6 8 18c-6 12 10 26 44 22z" fill="#ff5fa8" stroke="#c2185b" stroke-width="2.5"/>
+            <path d="M52 40C64 18 90 6 96 18c6 12-10 26-44 22z" fill="#ff5fa8" stroke="#c2185b" stroke-width="2.5"/>
+            <path d="M20 20c8-2 20 6 28 16M84 20c-8-2-20 6-28 16" stroke="#ffc1dc" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M48 42l-16 34 10-4 6 6 6-34zM56 42l16 34-10-4-6 6-6-34z" fill="#ff4f9a" stroke="#c2185b" stroke-width="2"/>
+            <circle cx="52" cy="40" r="10" fill="#ff8fc4" stroke="#c2185b" stroke-width="2.5"/>
+          </svg>
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <rect x="20" y="30" width="24" height="26" rx="6" fill="#ff5fa8" stroke="#f4c84a"/>
+              <rect x="25" y="14" width="14" height="16" rx="3"/>
+              <path d="M27 38h6" stroke="#fff" opacity=".7"/>
+              <path d="M52 10l1.5 3.5L57 15l-3.5 1.5L52 20l-1.5-3.5L47 15l3.5-1.5z" fill="#f4c84a"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="topic">Cozy salon</div>
+            <h3>Polish Parlor</h3>
+            <p>Run your own nail salon. Clients walk in with requests (and the occasional dragon), you paint, glitter and sticker their nails, earn tips and grow your salon.</p>
+            <div class="tags"><span>Solo</span><span>Phone or computer</span><span>Client of the Day</span><span>Saves progress</span></div>
             <div class="play">PLAY ▸</div>
           </div>
         </a>
