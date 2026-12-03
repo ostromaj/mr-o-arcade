@@ -138,6 +138,19 @@
   .card.gift .new { position: absolute; z-index: 3; top: 10px; left: 10px; background: #ff4f9a; color: #fff; font-family: "Press Start 2P", monospace; font-size: 10px; padding: 6px 8px; border-radius: 8px; }
   @media (prefers-reduced-motion: reduce) { .card.gift .bow { transition: none; } }
   @media (max-width: 600px) { .card.gift .bow { right: -4px; } }
+  /* unwrapping: ribbons slide off, the bow tumbles away, then the game opens */
+  .card.gift::before, .card.gift::after { transition: transform .55s cubic-bezier(.5,-0.3,.7,1), opacity .5s ease .15s; }
+  .card.gift.opening::before { transform: translateY(110%); opacity: 0; }
+  .card.gift.opening::after { transform: translateX(-110%); opacity: 0; }
+  .card.gift.opening .bow { animation: bowOff .9s cubic-bezier(.45,-0.25,.7,1) forwards; }
+  .card.gift.opening .new { transition: opacity .3s; opacity: 0; }
+  @keyframes bowOff {
+    0%   { transform: rotate(0) scale(1); }
+    20%  { transform: translate(-6px,-14px) rotate(-14deg) scale(1.12); }
+    100% { transform: translate(90px,260px) rotate(120deg) scale(.7); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card.gift.opening .bow { animation: none; opacity: 0; } .card.gift::before, .card.gift::after { transition: none; } }
+
 
 
   .body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
@@ -826,6 +839,7 @@
             <h3>Polish Parlor</h3>
             <p>Run your own nail salon. Clients walk in with requests (and the occasional dragon), you paint, glitter and sticker their nails, earn tips and grow your salon.</p>
             <div class="tags"><span>Solo</span><span>Phone or computer</span><span>Client of the Day</span><span>Saves progress</span></div>
+            <div class="plays" data-game="polish"><b>0</b> PLAYS</div>
             <div class="play">PLAY ▸</div>
           </div>
         </a>
@@ -931,6 +945,19 @@
       lastTotal = total;
     }, () => {});
   } catch (e) { /* no counter if Firebase can't load; the arcade still works */ }
+</script>
+
+<script>
+/* Polish Parlor card: unwrap the present, then open the game */
+document.querySelectorAll('a.card.gift').forEach(function(card){
+  card.addEventListener('click',function(e){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0||card.classList.contains('opening'))return;
+    e.preventDefault();card.classList.add('opening');
+    var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){location.href=card.href},calm?150:900);
+  });
+});
+addEventListener('pageshow',function(){document.querySelectorAll('a.card.gift.opening').forEach(function(c){c.classList.remove('opening')})});
 </script>
 </body>
 </html>
