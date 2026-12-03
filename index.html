@@ -183,18 +183,10 @@
   .tips code { background: var(--card); color: var(--text); padding: 1px 6px; border-radius: 6px; font-size: 14px; }
 
   footer { text-align: center; color: var(--muted); font-size: 14px; padding: 48px 0 40px; }
-  /* tiny pop-it fidget in the footer */
-  .popit { display: block; margin: 0 auto 14px; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .popit svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
-  .popit:focus-visible { outline: 2px solid var(--fun); outline-offset: 4px; }
-  .popit .b { transition: transform .09s ease; transform-box: fill-box; transform-origin: center; }
-  .popit .b .hl { transition: opacity .09s; }
-  .popit .b.down { transform: scale(.82); }
-  .popit .b.down .hl { opacity: 0; }
-  .popit .b.down .dome { filter: brightness(.78); }
-  .popit.flip svg { transform: rotateY(180deg) scale(.9); }
-  .popit:active svg { transform: scale(.94); }
-  @media (prefers-reduced-motion: reduce) { .popit svg, .popit .b { transition: none; } }
+  /* crunch ball fidget in the footer: a clear squishy ball full of crystals */
+  .crunch { display: block; margin: 0 auto 10px; width: 72px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .crunch canvas { width: 100%; height: 100%; display: block; }
+  .crunch:focus-visible { outline: 2px solid var(--fun); outline-offset: 4px; }
 
 
   @media (prefers-reduced-motion: reduce) {
@@ -895,8 +887,8 @@
   </main>
 
   <footer>
-    <button class="popit" id="popit" type="button" aria-label="Pop-it fidget: click to pop a bubble">
-      <svg viewBox="0 0 64 64" aria-hidden="true"></svg>
+    <button class="crunch" id="crunch" type="button" aria-label="Crunch ball fidget: press and hold to squeeze it">
+      <canvas width="144" height="144" aria-hidden="true"></canvas>
     </button>
     Made by Mr. Ostroman · More games on the way</footer>
 </div>
@@ -978,32 +970,54 @@ addEventListener('pageshow',function(){document.querySelectorAll('a.card.gift.op
 </script>
 
 <script>
-/* Pop-it fidget: every click pops the next bubble (soft "thup"); pop them all and it flips over and resets. */
+/* Crunch ball fidget: press (and hold) to squish it; the crystals inside crackle, then it slowly puffs back up. */
 (function(){
-  var btn=document.getElementById('popit');if(!btn)return;var svg=btn.querySelector('svg'),NS='http://www.w3.org/2000/svg';
-  var cols=['#ff5c7a','#ff9f43','#ffd23f','#5ad17a','#4fb3ff','#9b7bff','#ff7ad9'];
-  var spots=[[32,32],[32,17],[45,24.5],[45,39.5],[32,47],[19,39.5],[19,24.5]];
-  var base=document.createElementNS(NS,'circle');base.setAttribute('cx',32);base.setAttribute('cy',32);base.setAttribute('r',30);base.setAttribute('fill','#2b2440');base.setAttribute('stroke','#4a4466');base.setAttribute('stroke-width','2');svg.appendChild(base);
-  var bubbles=spots.map(function(p,i){var g=document.createElementNS(NS,'g');g.setAttribute('class','b');
-    var d=document.createElementNS(NS,'circle');d.setAttribute('class','dome');d.setAttribute('cx',p[0]);d.setAttribute('cy',p[1]);d.setAttribute('r',6.6);d.setAttribute('fill',cols[i]);
-    var h=document.createElementNS(NS,'ellipse');h.setAttribute('class','hl');h.setAttribute('cx',p[0]-2);h.setAttribute('cy',p[1]-2.4);h.setAttribute('rx',2.4);h.setAttribute('ry',1.6);h.setAttribute('fill','rgba(255,255,255,.6)');
-    g.appendChild(d);g.appendChild(h);svg.appendChild(g);return g});
-  var ac=null,order=[0,1,2,3,4,5,6],next=0,flipped=false;
-  function shuffle(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=order[i];order[i]=order[j];order[j]=t}}
-  shuffle();
-  function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
-  function pop(pitch){var a=audio();if(!a)return;var t=a.currentTime;
-    /* soft silicone "thup": a quick pitch drop plus a tiny puff of filtered air */
-    var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(360*pitch,t);o.frequency.exponentialRampToValueAtTime(110*pitch,t+.07);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.13);
-    var n=a.createBufferSource(),b=a.createBuffer(1,Math.floor(a.sampleRate*.04),a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
-    n.buffer=b;var f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900*pitch;var ng=a.createGain();ng.gain.value=.22;n.connect(f).connect(ng).connect(a.destination);n.start(t)}
-  function whoosh(){var a=audio();if(!a)return;var t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(420,t+.22);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.32)}
-  btn.addEventListener('click',function(){
-    if(next<order.length){var k=order[next++];bubbles[k].classList.toggle('down',!flipped);pop(.85+Math.random()*.3);if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
-      if(next===order.length)setTimeout(function(){flipped=!flipped;btn.classList.toggle('flip',flipped);whoosh();next=0;shuffle()},380);}
-  });
+  var btn=document.getElementById('crunch');if(!btn)return;var cv=btn.querySelector('canvas'),c=cv.getContext('2d');
+  var dpr=Math.min(2,window.devicePixelRatio||1),S=72;cv.width=S*dpr;cv.height=S*dpr;c.scale(dpr,dpr);
+  var R=27,CX=36,CY=38,cols=['#ff8fc4','#7fd3ff','#ffd166','#9be7a8','#c9a7ff','#ffffff','#ff9f6b'];
+  /* crystals: little cubes, stars and hearts floating in the jelly */
+  var bits=[];for(var i=0;i<30;i++){var a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-6);bits.push({x:Math.cos(a)*r,y:Math.sin(a)*r,s:2.2+Math.random()*2.4,rot:Math.random()*6.283,k:i%5===0?'star':i%7===0?'heart':'cube',col:cols[i%cols.length],jx:0,jy:0})}
+  var sq=0,target=0,vel=0,held=false,last=0,raf=0;
+  function shape(b){c.save();c.translate(b.x+b.jx,b.y+b.jy);c.rotate(b.rot);c.fillStyle=b.col;c.globalAlpha=.85;var z=b.s;
+    if(b.k==='star'){c.beginPath();for(var i=0;i<10;i++){var rr=i%2?z*.45:z;c.lineTo(Math.cos(i*.628)*rr,Math.sin(i*.628)*rr)}c.closePath();c.fill()}
+    else if(b.k==='heart'){c.beginPath();c.moveTo(0,z*.7);c.bezierCurveTo(-z*1.2,-z*.1,-z*.5,-z*.9,0,-z*.3);c.bezierCurveTo(z*.5,-z*.9,z*1.2,-z*.1,0,z*.7);c.fill()}
+    else{c.fillRect(-z/2,-z/2,z,z);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-z/2,-z/2,z*.45,z*.3)}
+    c.restore()}
+  function draw(){c.clearRect(0,0,S,S);var sx=1+sq*.22,sy=1-sq*.26;
+    c.fillStyle='rgba(0,0,0,'+(.28+sq*.1)+')';c.beginPath();c.ellipse(CX,CY+R*sy+4,R*sx*.85,4+sq*2,0,0,6.283);c.fill();
+    c.save();c.translate(CX,CY+R*(1-sy));c.scale(sx,sy);
+    var g=c.createRadialGradient(-9,-11,3,0,0,R);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.55,'rgba(190,225,255,.16)');g.addColorStop(1,'rgba(150,200,255,.32)');
+    c.beginPath();c.arc(0,0,R,0,6.283);c.fillStyle=g;c.fill();
+    c.save();c.beginPath();c.arc(0,0,R-1.5,0,6.283);c.clip();bits.forEach(shape);c.restore();
+    c.strokeStyle='rgba(220,240,255,.75)';c.lineWidth=1.6;c.beginPath();c.arc(0,0,R,0,6.283);c.stroke();
+    c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-10,-13,7,3.6,-.6,0,6.283);c.fill();c.beginPath();c.arc(12,-15,1.6,0,6.283);c.fill();
+    c.restore()}
+  /* sound: lots of tiny crisp crackles (crystals rubbing) + a soft squish */
+  var ac=null;function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+  var noise=null;function nbuf(a){if(noise)return noise;noise=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noise}
+  function crackle(n,spread,vol){var a=audio();if(!a)return;var t0=a.currentTime;
+    for(var i=0;i<n;i++){var t=t0+Math.pow(Math.random(),1.4)*spread,src=a.createBufferSource();src.buffer=nbuf(a);
+      var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*5200;f.Q.value=2+Math.random()*4;
+      var g=a.createGain(),len=.003+Math.random()*.012,v=vol*(.3+Math.random()*.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.0008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      src.connect(f).connect(g).connect(a.destination);src.start(t,Math.random()*.4,len+.01)}}
+  function squish(){var a=audio();if(!a)return;var t=a.currentTime,src=a.createBufferSource();src.buffer=nbuf(a);var f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(220,t+.18);
+    var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);src.connect(f).connect(g).connect(a.destination);src.start(t,0,.25)}
+  var holdT=null;
+  function press(e){if(e)e.preventDefault();if(held)return;held=true;target=1;squish();crackle(34,.32,.22);if(navigator.vibrate)try{navigator.vibrate([6,20,6,20,6])}catch(_){}
+    clearInterval(holdT);holdT=setInterval(function(){if(held){crackle(6,.2,.12);bits.forEach(function(b){b.rot+=(Math.random()-.5)*.3})}},220);go()}
+  function release(){if(!held)return;held=false;target=0;clearInterval(holdT);crackle(14,.7,.1);go()}
+  function step(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;
+    /* squeeze in fast, puff back slowly like the real thing */
+    var k=target>sq?60:3.2,d=target>sq?12:3.6;vel+=(target-sq)*k*dt-vel*d*dt;sq=Math.max(0,Math.min(1.05,sq+vel));
+    bits.forEach(function(b){var m=sq>.05?1.4*sq:0;b.jx+=((Math.random()-.5)*m-b.jx*.2);b.jy+=((Math.random()-.5)*m-b.jy*.2)});
+    draw();if(held||Math.abs(target-sq)>.002||Math.abs(vel)>.0005)raf=requestAnimationFrame(step);else{raf=0;last=0;sq=target;draw()}}
+  function go(){if(!raf){last=0;raf=requestAnimationFrame(step)}}
+  btn.addEventListener('pointerdown',function(e){try{btn.setPointerCapture(e.pointerId)}catch(_){}press(e)});
+  btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',release);
+  btn.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){press(e)}});
+  btn.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')release()});
+  btn.addEventListener('click',function(e){e.preventDefault()});
+  draw();
 })();
 </script>
 </body>
