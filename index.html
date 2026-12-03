@@ -995,17 +995,21 @@ addEventListener('pageshow',function(){document.querySelectorAll('a.card.gift.op
   /* sound: lots of tiny crisp crackles (crystals rubbing) + a soft squish */
   var ac=null;function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
   var noise=null;function nbuf(a){if(noise)return noise;noise=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noise}
-  function crackle(n,spread,vol){var a=audio();if(!a)return;var t0=a.currentTime;
-    for(var i=0;i<n;i++){var t=t0+Math.pow(Math.random(),1.4)*spread,src=a.createBufferSource();src.buffer=nbuf(a);
-      var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*5200;f.Q.value=2+Math.random()*4;
-      var g=a.createGain(),len=.003+Math.random()*.012,v=vol*(.3+Math.random()*.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.0008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-      src.connect(f).connect(g).connect(a.destination);src.start(t,Math.random()*.4,len+.01)}}
+  var bus=null;function out(a){if(bus)return bus;var comp=a.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;comp.connect(a.destination);bus=comp;return bus}
+  function crackle(n,spread,vol){var a=audio();if(!a)return;var t0=a.currentTime,o=out(a);
+    for(var i=0;i<n;i++){var t=t0+Math.pow(Math.random(),1.25)*spread,src=a.createBufferSource();src.buffer=nbuf(a);
+      var big=Math.random()<.18;   /* mostly tiny sharp ticks, some chunkier crystal snaps */
+      var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=big?700:2200;
+      var f=a.createBiquadFilter();f.type='peaking';f.frequency.value=big?1400+Math.random()*1500:3000+Math.random()*6000;f.Q.value=3;f.gain.value=12;
+      var g=a.createGain(),len=big?.006+Math.random()*.01:.0012+Math.random()*.004,v=vol*(big?1.3:.5+Math.random()*.8);
+      g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      src.connect(hp).connect(f).connect(g).connect(o);src.start(t,Math.random()*.45,len+.005)}}
   function squish(){var a=audio();if(!a)return;var t=a.currentTime,src=a.createBufferSource();src.buffer=nbuf(a);var f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(220,t+.18);
-    var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);src.connect(f).connect(g).connect(a.destination);src.start(t,0,.25)}
+    var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);src.connect(f).connect(g).connect(out(a));src.start(t,0,.25)}
   var holdT=null;
-  function press(e){if(e)e.preventDefault();if(held)return;held=true;target=1;squish();crackle(34,.32,.22);if(navigator.vibrate)try{navigator.vibrate([6,20,6,20,6])}catch(_){}
-    clearInterval(holdT);holdT=setInterval(function(){if(held){crackle(6,.2,.12);bits.forEach(function(b){b.rot+=(Math.random()-.5)*.3})}},220);go()}
-  function release(){if(!held)return;held=false;target=0;clearInterval(holdT);crackle(14,.7,.1);go()}
+  function press(e){if(e)e.preventDefault();if(held)return;held=true;target=1;squish();crackle(110,.55,.5);if(navigator.vibrate)try{navigator.vibrate([6,20,6,20,6])}catch(_){}
+    clearInterval(holdT);holdT=setInterval(function(){if(held){crackle(22,.16,.32);bits.forEach(function(b){b.rot+=(Math.random()-.5)*.3})}},140);go()}
+  function release(){if(!held)return;held=false;target=0;clearInterval(holdT);crackle(55,1.1,.3);go()}
   function step(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;
     /* squeeze in fast, puff back slowly like the real thing */
     var k=target>sq?60:3.2,d=target>sq?12:3.6;vel+=(target-sq)*k*dt-vel*d*dt;sq=Math.max(0,Math.min(1.05,sq+vel));
