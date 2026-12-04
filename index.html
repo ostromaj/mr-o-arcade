@@ -232,6 +232,267 @@
   .plays.bump b { animation: playsBump .5s ease-out; }
   @keyframes playsBump { 40% { color: #fff1b8; text-shadow: 0 0 8px rgba(244,200,74,.8); } }
   @media (prefers-reduced-motion: reduce) { .slot i.drop, .plays.bump b, .meter.on { animation: none; } }
+
+  /* ---- card art animations ----
+     Each card's icon acts out its game. A card gets the "go" class while it's hovered/focused and once when it
+     first scrolls into view (so phones and Chromebooks see it too). Every loop lasts 2s (or divides 2s) and ends
+     at rest, and the script only removes "go" on a 2s boundary, so nothing snaps. No white flashes anywhere.
+     Selectors use the icon's child order (nth-child), so if you redraw an icon, check its animation too. */
+  .art svg { overflow: visible; }
+  .art svg > * { transform-box: fill-box; transform-origin: center; }
+  .card.go .art svg, .card.go .art svg > * { animation-duration: 2s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+  /* Team Tug: the rope gets yanked back and forth */
+  .go[data-anim=tug] .art svg>:nth-child(-n+2) { animation-name: tug; }
+  .go[data-anim=tug] .art svg>:nth-child(4) { animation-name: blinkHalf; animation-duration: .5s; }
+  @keyframes tug { 0%,100% { transform: none; } 15% { transform: translateX(-6px); } 30% { transform: translateX(5px); } 45% { transform: translateX(-4px); } 60% { transform: translateX(6px); } 80% { transform: translateX(-1px); } }
+  @keyframes blinkHalf { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+  /* Gate Crash: two bits run in, the gate thunks, a bit pops out the other side */
+  .go[data-anim=gate] .art svg>:nth-child(4) { animation-name: bitIn; }
+  .go[data-anim=gate] .art svg>:nth-child(5) { animation-name: bitIn; animation-delay: .15s; }
+  .go[data-anim=gate] .art svg>:nth-child(6) { animation-name: bitOut; }
+  .go[data-anim=gate] .art svg>:nth-child(1) { animation-name: gateThunk; }
+  .go[data-anim=gate] .art svg>:nth-child(3) { animation-name: ampSpin; }
+  @keyframes bitIn { 0% { opacity: 0; transform: none; } 6% { opacity: 1; } 30% { opacity: 1; transform: translateX(11px); } 36%,100% { opacity: 0; transform: translateX(12px); } }
+  @keyframes bitOut { 0%,42% { opacity: 0; transform: none; } 46% { opacity: 1; } 70% { opacity: 1; transform: translateX(8px); } 78%,100% { opacity: 0; transform: translateX(9px); } }
+  @keyframes gateThunk { 0%,36%,60%,100% { transform: none; } 44% { transform: scale(1.1); } }
+  @keyframes ampSpin { 0%,36% { transform: none; } 60%,100% { transform: rotate(360deg); } }
+
+  /* Packet Thief: the gem swoops in and steals the payload */
+  .go[data-anim=packet] .art svg>:nth-child(4) { animation-name: gemSwoop; }
+  .go[data-anim=packet] .art svg>:nth-child(3) { animation-name: payloadStolen; }
+  @keyframes gemSwoop { 0%,100% { transform: none; } 30% { transform: translateY(17px) rotate(180deg); } 55% { transform: translateY(-4px) rotate(360deg); } 70% { transform: rotate(360deg); } 99.9% { transform: rotate(360deg); } }
+  @keyframes payloadStolen { 0%,30% { transform: none; opacity: 1; } 55% { transform: translateY(-20px) scale(.5); opacity: 0; } 75% { transform: none; opacity: 0; } 95%,100% { opacity: 1; } }
+
+  /* Database: the lid pops and the rows light up in order */
+  .go[data-anim=db] .art svg>:nth-child(1) { animation-name: lidPop; }
+  .go[data-anim=db] .art svg>:nth-child(3) { animation-name: rowScan; }
+  @keyframes lidPop { 0%,50%,100% { transform: none; } 18% { transform: translateY(-9px) rotate(-6deg); } 34% { transform: none; } 42% { transform: translateY(-3px); } }
+  @keyframes rowScan { 0%,20%,60%,100% { opacity: 1; } 35% { opacity: .25; } }
+
+  /* Neuron Nursery: the baby AI hops, wiggles its antenna and blinks */
+  .go[data-anim=neuron] .art svg { animation-name: hop; }
+  .go[data-anim=neuron] .art svg>:nth-child(3) { animation-name: antennaBob; }
+  .go[data-anim=neuron] .art svg>:nth-child(4), .go[data-anim=neuron] .art svg>:nth-child(5) { animation-name: blink; }
+  @keyframes hop { 0%,30%,42%,100% { transform: none; } 15% { transform: translateY(-7px); } 36% { transform: translateY(-2px); } }
+  @keyframes antennaBob { 0%,50%,100% { transform: none; } 15% { transform: translate(3px,-3px); } 32% { transform: translate(-3px,1px); } }
+  @keyframes blink { 0%,60%,68%,100% { transform: none; } 64% { transform: scaleY(.1); } }
+
+  /* LOL Dataset: the matrix pieces pop in order, then the ? thinks about it */
+  .go[data-anim=lol] .art svg>:nth-child(n+3):nth-child(-n+7) { animation-name: pop; }
+  .go[data-anim=lol] .art svg>:nth-child(4) { animation-delay: .12s; }
+  .go[data-anim=lol] .art svg>:nth-child(5) { animation-delay: .24s; }
+  .go[data-anim=lol] .art svg>:nth-child(6) { animation-delay: .36s; }
+  .go[data-anim=lol] .art svg>:nth-child(7) { animation-delay: .48s; }
+  .go[data-anim=lol] .art svg>:nth-child(8) { animation-name: wiggle; }
+  @keyframes pop { 0%,30%,100% { transform: none; } 8% { transform: scale(.4); } 18% { transform: scale(1.3); } }
+  @keyframes wiggle { 0%,45%,75%,100% { transform: none; } 52% { transform: rotate(-20deg); } 60% { transform: rotate(18deg); } 68% { transform: rotate(-8deg); } }
+
+  /* Debug Buddy: the robot glitches out, then gets fixed and does a happy hop */
+  .go[data-anim=robot] .art svg { animation-name: glitchThenHop; }
+  .go[data-anim=robot] .art svg>:nth-child(2), .go[data-anim=robot] .art svg>:nth-child(3) { animation-name: eyeGlitch; }
+  .go[data-anim=robot] .art svg>:nth-child(5) { animation-name: antennaBlink; }
+  @keyframes glitchThenHop { 0%,24%,48%,62%,100% { transform: none; } 4% { transform: translateX(-3px) skewX(-6deg); } 8% { transform: translateX(3px); } 12% { transform: translateX(-2px) skewX(5deg); } 16% { transform: translateX(2px); } 20% { transform: translateX(-1px); } 55% { transform: translateY(-6px); } }
+  @keyframes eyeGlitch { 0%,24%,100% { opacity: 1; transform: none; } 6% { opacity: .15; transform: translateY(2px); } 12% { opacity: 1; transform: translateX(-2px); } 18% { opacity: .15; } }
+  @keyframes antennaBlink { 0%,30%,40%,50%,100% { opacity: 1; } 35%,45% { opacity: .2; } }
+
+  /* Choo-Choo Queue: the train chugs and puffs smoke */
+  .go[data-anim=choo] .art svg>:nth-child(-n+8) { animation-name: chug; animation-duration: .5s; }
+  .go[data-anim=choo] .art svg>:nth-child(10) { animation-name: puff; animation-duration: 1s; }
+  .go[data-anim=choo] .art svg>:nth-child(11) { animation-name: puffLate; animation-duration: 1s; }
+  @keyframes chug { 0%,100% { transform: none; } 50% { transform: translateY(-1.6px); } }
+  @keyframes puff { 0% { opacity: .9; transform: scale(.5); } 100% { opacity: 0; transform: translate(-9px,-9px) scale(1.5); } }
+  @keyframes puffLate { 0%,49% { opacity: 0; } 50% { opacity: .9; transform: scale(.5); } 100% { opacity: 0; transform: translate(-6px,-11px) scale(1.4); } }
+
+  /* Sort Circuit: the shortest and tallest stones lift and swap places, then swap back */
+  .go[data-anim=sort] .art svg>:nth-child(2) { animation-name: swapRight; }
+  .go[data-anim=sort] .art svg>:nth-child(4) { animation-name: swapLeft; }
+  .go[data-anim=sort] .art svg>:nth-child(n+5) { animation-name: blinkFull; }
+  @keyframes swapRight { 0%,100% { transform: none; } 12% { transform: translateY(-6px); } 34% { transform: translate(30px,-6px); } 44%,56% { transform: translate(30px,0); } 66% { transform: translate(30px,-6px); } 88% { transform: translateY(-6px); } }
+  @keyframes swapLeft { 0%,100% { transform: none; } 12% { transform: translateY(-6px); } 34% { transform: translate(-30px,-6px); } 44%,56% { transform: translate(-30px,0); } 66% { transform: translate(-30px,-6px); } 88% { transform: translateY(-6px); } }
+  @keyframes blinkFull { 0%,100% { opacity: 1; } 25%,75% { opacity: .3; } 50% { opacity: 1; } }
+
+  /* Object Orchard: the tree shakes and the fruit drop, bounce, and regrow */
+  .go[data-anim=orchard] .art svg>:nth-child(2) { animation-name: treeShake; }
+  .go[data-anim=orchard] .art svg>:nth-child(3) { --fall: 37px; animation-name: fruitFall; }
+  .go[data-anim=orchard] .art svg>:nth-child(4) { --fall: 40px; animation-name: fruitFall; animation-delay: .15s; }
+  .go[data-anim=orchard] .art svg>:nth-child(5) { --fall: 29px; animation-name: fruitFall; animation-delay: .3s; }
+  @keyframes treeShake { 0%,16%,100% { transform: none; } 4% { transform: rotate(-5deg); } 8% { transform: rotate(5deg); } 12% { transform: rotate(-3deg); } }
+  @keyframes fruitFall { 0%,8% { transform: none; opacity: 1; animation-timing-function: ease-in; } 30% { transform: translateY(var(--fall)); } 36% { transform: translateY(calc(var(--fall) - 5px)); } 42%,62% { transform: translateY(var(--fall)); opacity: 1; } 68% { transform: translateY(var(--fall)); opacity: 0; } 69% { transform: scale(0); opacity: 0; } 72% { opacity: 1; } 84%,100% { transform: none; opacity: 1; } }
+
+  /* IB Byte Escape: the door swings open on a glowing exit */
+  .go[data-anim=byte] .art svg>:nth-child(-n+4) { transform-box: view-box; transform-origin: 14px 32px; animation-name: doorOpen; }
+  .go[data-anim=byte] .art svg>:nth-child(5) { animation-name: doorGlow; }
+  @keyframes doorOpen { 0%,100% { transform: none; } 25%,65% { transform: scaleX(.22); } 85% { transform: none; } }
+  @keyframes doorGlow { 0%,100% { opacity: 0; } 25%,65% { opacity: .3; } 85% { opacity: 0; } }
+
+  /* Inverse Haunt: the ghost floats, fades in and out, and looks around for you */
+  .go[data-anim=ghost] .art svg { animation-name: ghostFloat; }
+  .go[data-anim=ghost] .art svg>:nth-child(1) { animation-name: ghostFade; }
+  .go[data-anim=ghost] .art svg>:nth-child(2), .go[data-anim=ghost] .art svg>:nth-child(3) { animation-name: lookAround; }
+  @keyframes ghostFloat { 0%,100% { transform: none; } 25% { transform: translateY(-6px) rotate(-5deg); } 50% { transform: translateY(-1px); } 75% { transform: translateY(-6px) rotate(5deg); } }
+  @keyframes ghostFade { 0%,60%,100% { opacity: 1; } 35% { opacity: .35; } }
+  @keyframes lookAround { 0%,100% { transform: none; } 15%,40% { transform: translateX(-3px); } 55%,80% { transform: translateX(3px); } }
+
+  /* Slope Shift: the line hunts for the best fit and an outlier meteor gets popped */
+  .go[data-anim=slope] .art svg>:nth-child(1) { animation-name: lineFit; }
+  .go[data-anim=slope] .art svg>:nth-child(n+2):nth-child(-n+6) { animation-name: dotHop; }
+  .go[data-anim=slope] .art svg>:nth-child(3) { animation-delay: .1s; }
+  .go[data-anim=slope] .art svg>:nth-child(4) { animation-delay: .2s; }
+  .go[data-anim=slope] .art svg>:nth-child(5) { animation-delay: .3s; }
+  .go[data-anim=slope] .art svg>:nth-child(6) { animation-delay: .4s; }
+  .go[data-anim=slope] .art svg>:nth-child(7) { animation-name: outlierPop; }
+  @keyframes lineFit { 0%,100% { transform: none; } 25% { transform: rotate(-8deg); } 50% { transform: rotate(5deg); } 72% { transform: rotate(-2deg); } 86% { transform: none; } }
+  @keyframes dotHop { 0%,24%,100% { transform: none; } 12% { transform: translateY(-4px); } }
+  @keyframes outlierPop { 0% { opacity: 0; transform: translate(10px,10px); } 15% { opacity: 1; } 45% { opacity: 1; transform: none; } 55%,100% { opacity: 0; transform: scale(2); } }
+
+  /* Dead Zones: the largest empty circle grows to fit and the zombie nests pulse */
+  .go[data-anim=voronoi] .art svg>:nth-child(6) { animation-name: circleFit; }
+  .go[data-anim=voronoi] .art svg>:nth-child(n+2):nth-child(-n+5) { animation-name: nestPulse; }
+  .go[data-anim=voronoi] .art svg>:nth-child(3) { animation-delay: .15s; }
+  .go[data-anim=voronoi] .art svg>:nth-child(4) { animation-delay: .3s; }
+  .go[data-anim=voronoi] .art svg>:nth-child(5) { animation-delay: .45s; }
+  @keyframes circleFit { 0%,100% { transform: none; } 30% { transform: scale(.6) rotate(45deg); } 60% { transform: scale(1.18) rotate(90deg); } 80% { transform: scale(.95) rotate(45deg); } }
+  @keyframes nestPulse { 0%,40%,100% { transform: none; } 20% { transform: scale(1.7); } }
+
+  /* Compound Cove: the boat rocks on the waves while the coin flips */
+  .go[data-anim=cove] .art svg>:nth-child(1) { animation-name: waves; }
+  .go[data-anim=cove] .art svg>:nth-child(2), .go[data-anim=cove] .art svg>:nth-child(3) { transform-box: view-box; transform-origin: 29px 46px; animation-name: rock; }
+  .go[data-anim=cove] .art svg>:nth-child(4), .go[data-anim=cove] .art svg>:nth-child(5) { transform-box: view-box; transform-origin: 50px 14px; animation-name: coinFlip; animation-duration: 1s; }
+  @keyframes waves { 0%,100% { transform: none; } 50% { transform: translateX(-5px); } }
+  @keyframes rock { 0%,100% { transform: none; } 25% { transform: rotate(-7deg) translateY(-1px); } 50% { transform: translateY(-2px); } 75% { transform: rotate(7deg) translateY(-1px); } }
+  @keyframes coinFlip { 0%,100% { transform: none; } 50% { transform: scaleX(.05); } }
+
+  /* Normal Nebula: the bell curve breathes and the stars twinkle */
+  .go[data-anim=nebula] .art svg>:nth-child(2) { transform-box: view-box; transform-origin: 32px 52px; animation-name: breathe; }
+  .go[data-anim=nebula] .art svg>:nth-child(3) { animation-name: blinkFull; }
+  .go[data-anim=nebula] .art svg>:nth-child(n+4) { animation-name: twinkle; animation-duration: 1s; }
+  .go[data-anim=nebula] .art svg>:nth-child(5) { animation-duration: 2s; }
+  @keyframes breathe { 0%,100% { transform: none; } 30% { transform: scale(.8,1.15); } 65% { transform: scale(1.12,.82); } }
+  @keyframes twinkle { 0%,100% { transform: none; opacity: 1; } 50% { transform: scale(1.6); opacity: .4; } }
+
+  /* Check Game: the check gets deposited (twice!) and the amount box fills in */
+  .go[data-anim=check] .art svg>:nth-child(4) { animation-name: depositArrow; }
+  .go[data-anim=check] .art svg>:nth-child(-n+3) { animation-name: checkDip; }
+  .go[data-anim=check] .art svg>:nth-child(3) { fill: var(--accent); fill-opacity: 0; animation-name: checkDip, amountFill; }
+  @keyframes depositArrow { 0%,30%,60%,100% { transform: none; } 15%,45% { transform: translateY(6px); } }
+  @keyframes checkDip { 0%,30%,60%,100% { transform: none; } 17%,47% { transform: translateY(2px); } }
+  @keyframes amountFill { 0%,60%,100% { fill-opacity: 0; } 72%,88% { fill-opacity: .7; } }
+
+  /* ATM Practice: the screen lights up, the PIN gets typed, and cash slides out */
+  .go[data-anim=atm] .art svg>:nth-child(2) { fill: var(--accent); fill-opacity: 0; animation-name: screenOn; }
+  .go[data-anim=atm] .art svg>:nth-child(n+3):nth-child(-n+8) { animation-name: keyPress; }
+  .go[data-anim=atm] .art svg>:nth-child(4) { animation-delay: .1s; }
+  .go[data-anim=atm] .art svg>:nth-child(7) { animation-delay: .2s; }
+  .go[data-anim=atm] .art svg>:nth-child(8) { animation-delay: .3s; }
+  .go[data-anim=atm] .art svg>:nth-child(5), .go[data-anim=atm] .art svg>:nth-child(6) { animation-name: none; }
+  .go[data-anim=atm] .art svg>:nth-child(10) { transform-origin: top; animation-name: cashOut; }
+  @keyframes screenOn { 0%,100% { fill-opacity: 0; } 15%,35% { fill-opacity: .3; } 25% { fill-opacity: .12; } 50%,85% { fill-opacity: .2; } }
+  @keyframes keyPress { 0%,20%,100% { transform: none; } 10% { transform: scale(.4); } }
+  @keyframes cashOut { 0%,45% { opacity: 0; transform: scaleY(0); } 52% { opacity: 1; } 70%,85% { opacity: 1; transform: none; } 95%,100% { opacity: 0; transform: none; } }
+
+  /* Biscuit Bake-Off: the biscuit puffs up and steam curls off */
+  .go[data-anim=biscuit] .art svg>:nth-child(2), .go[data-anim=biscuit] .art svg>:nth-child(3) { transform-box: view-box; transform-origin: 32px 50px; animation-name: rise; }
+  .go[data-anim=biscuit] .art svg>:nth-child(4) { animation-name: steam; animation-duration: 1s; }
+  @keyframes rise { 0%,100% { transform: none; } 45%,60% { transform: scale(1.04,1.12); } }
+  @keyframes steam { 0% { opacity: 1; transform: none; } 60% { opacity: 0; transform: translateY(-7px) skewX(-12deg); } 61% { opacity: 0; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
+
+  /* Echoes: you dash for the gem and your echoes copy you exactly, a beat behind */
+  .go[data-anim=echoes] .art svg>:nth-child(-n+3) { animation-name: echoDash; }
+  .go[data-anim=echoes] .art svg>:nth-child(2) { animation-delay: .15s; }
+  .go[data-anim=echoes] .art svg>:nth-child(1) { animation-delay: .3s; }
+  .go[data-anim=echoes] .art svg>:nth-child(4) { animation-name: gemGrab; }
+  @keyframes echoDash { 0%,100% { transform: none; } 35%,50% { transform: translate(13px,-11px); } 70% { transform: translate(4px,-3px); } 85% { transform: none; } }
+  @keyframes gemGrab { 0%,30%,55%,100% { transform: none; } 40% { transform: scale(1.5) rotate(45deg); } }
+
+  /* One More Run: wind up, fling along the arc, land in the next ring */
+  .go[data-anim=omr] .art svg>:nth-child(4) { animation-name: fling; }
+  .go[data-anim=omr] .art svg>:nth-child(3) { animation-name: dashFlow; animation-timing-function: linear; }
+  .go[data-anim=omr] .art svg>:nth-child(2) { animation-name: ringCatch; }
+  .go[data-anim=omr] .art svg>:nth-child(1) { animation-name: windUp; }
+  @keyframes fling { 0% { transform: none; opacity: 1; } 12% { transform: scale(.6); } 24% { transform: translate(6px,-14px); animation-timing-function: ease-out; } 40%,60% { transform: translate(30px,-28px); opacity: 1; } 70% { transform: translate(30px,-28px); opacity: 0; } 71% { transform: scale(0); opacity: 0; } 85%,100% { transform: none; opacity: 1; } }
+  @keyframes dashFlow { to { stroke-dashoffset: -16; } }
+  @keyframes ringCatch { 0%,38%,60%,100% { transform: none; opacity: .55; } 44% { transform: scale(1.3); opacity: 1; } }
+  @keyframes windUp { 0%,24%,100% { transform: none; } 12% { transform: scale(.82); } }
+
+  /* PLUCK: the pick gets plucked, the rings ripple out, the notes bounce */
+  .go[data-anim=pluck] .art svg>:nth-child(1) { animation-name: rippleFaint; }
+  .go[data-anim=pluck] .art svg>:nth-child(2) { animation-name: rippleBright; }
+  .go[data-anim=pluck] .art svg>:nth-child(3) { transform-origin: top; animation-name: plucked; }
+  .go[data-anim=pluck] .art svg>:nth-child(4) { animation-name: noteBounce; animation-duration: .5s; }
+  .go[data-anim=pluck] .art svg>:nth-child(5) { animation-name: noteBounce; animation-duration: 1s; }
+  @keyframes rippleFaint { 0%,100% { transform: none; opacity: .3; } 40% { transform: scale(1.3); opacity: 0; } 41% { transform: scale(.7); opacity: 0; } }
+  @keyframes rippleBright { 0%,100% { transform: none; opacity: .6; } 30% { transform: scale(1.5); opacity: 0; } 31% { transform: scale(.5); opacity: 0; } }
+  @keyframes plucked { 0%,50%,100% { transform: none; } 8% { transform: rotate(-16deg); } 18% { transform: rotate(12deg); } 28% { transform: rotate(-7deg); } 38% { transform: rotate(3deg); } }
+  @keyframes noteBounce { 0%,100% { transform: none; } 50% { transform: translateY(-5px); } }
+
+  /* DEEPGLOW: the lantern swings, the flame flickers, the crystals catch the light */
+  .go[data-anim=deepglow] .art svg>:nth-child(-n+4) { transform-box: view-box; transform-origin: 32px 10px; animation-name: swing; }
+  .go[data-anim=deepglow] .art svg>:nth-child(1) { animation-name: swing, haloPulse; }
+  .go[data-anim=deepglow] .art svg>:nth-child(4) { animation-name: swing, flicker; animation-duration: 2s, .25s; }
+  .go[data-anim=deepglow] .art svg>:nth-child(5) { animation-name: crystalGlint; }
+  @keyframes swing { 0%,100% { transform: none; } 25% { transform: rotate(12deg); } 75% { transform: rotate(-12deg); } }
+  @keyframes haloPulse { 0%,100% { opacity: .3; } 25%,75% { opacity: .55; } }
+  @keyframes crystalGlint { 0%,100% { opacity: .6; } 30% { opacity: 1; } 60% { opacity: .25; } }
+  @keyframes flicker { 0%,100% { fill-opacity: 1; } 50% { fill-opacity: .45; } }
+
+  /* Wobble Waiter: the higher it's stacked, the harder it wobbles */
+  .go[data-anim=wobble] .art svg>:is(:nth-child(1),:nth-child(3),:nth-child(4),:nth-child(5)) { transform-box: view-box; transform-origin: 32px 50px; animation-name: wobble; }
+  .go[data-anim=wobble] .art svg>:nth-child(1) { --a: 2deg; }
+  .go[data-anim=wobble] .art svg>:nth-child(3) { --a: 5deg; animation-delay: .04s; }
+  .go[data-anim=wobble] .art svg>:nth-child(4) { --a: 9deg; animation-delay: .08s; }
+  .go[data-anim=wobble] .art svg>:nth-child(5) { --a: 14deg; animation-delay: .12s; }
+  .go[data-anim=wobble] .art svg>:nth-child(6) { animation-name: blinkHalf; animation-duration: .5s; }
+  @keyframes wobble { 0%,92%,100% { transform: none; } 18% { transform: rotate(var(--a)); } 40% { transform: rotate(calc(var(--a) * -1)); } 60% { transform: rotate(calc(var(--a) * .55)); } 78% { transform: rotate(calc(var(--a) * -.2)); } }
+
+  /* Tardy: the clock races, the board rattles, the wind whooshes past */
+  .go[data-anim=tardy] .art svg>:nth-child(5) { transform-box: view-box; transform-origin: 46px 22px; animation-name: clockRace; }
+  .go[data-anim=tardy] .art svg>:nth-child(-n+3) { animation-name: chug; animation-duration: .25s; }
+  .go[data-anim=tardy] .art svg>:nth-child(6) { animation-name: whoosh; animation-duration: .5s; animation-timing-function: linear; }
+  @keyframes clockRace { to { transform: rotate(720deg); } }
+  @keyframes whoosh { 0% { transform: translateX(6px); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateX(-8px); opacity: 0; } }
+
+  /* Snooze: the alarm rings like crazy, then the Zzz drift back up */
+  .go[data-anim=snooze] .art svg>:nth-child(-n+3) { transform-box: view-box; transform-origin: 29px 40px; animation-name: ring; }
+  .go[data-anim=snooze] .art svg>:nth-child(4) { animation-name: zzz; }
+  @keyframes ring { 0%,40%,100% { transform: none; } 4%,12%,20%,28% { transform: rotate(-8deg); } 8%,16%,24%,32% { transform: rotate(8deg); } 36% { transform: rotate(-3deg); } }
+  @keyframes zzz { 0%,40% { transform: translate(0,6px) scale(.4); opacity: 0; } 70%,100% { transform: none; opacity: .75; } }
+
+  /* Rug Clean: the squeegee sweeps, the fringe sways, the rug sparkles clean */
+  .go[data-anim=rug] .art svg>:nth-child(4) { animation-name: squeegee; }
+  .go[data-anim=rug] .art svg>:nth-child(2) { animation-name: fringe; animation-duration: 1s; }
+  .go[data-anim=rug] .art svg>:nth-child(3) { animation-name: shine; }
+  .go[data-anim=rug] .art svg>:nth-child(5) { animation-name: sparkle; }
+  @keyframes squeegee { 0%,100% { transform: none; opacity: .35; } 25% { transform: translateY(-12px); opacity: .9; } 65% { transform: translateY(18px); opacity: .9; } }
+  @keyframes fringe { 0%,100% { transform: none; } 25% { transform: skewX(10deg); } 75% { transform: skewX(-10deg); } }
+  @keyframes shine { 0%,62%,90%,100% { transform: none; } 76% { transform: scale(1.25); } }
+  @keyframes sparkle { 0%,55% { transform: none; } 75% { transform: rotate(90deg) scale(1.6); } 100% { transform: rotate(90deg); } }
+
+  /* Polish Parlor: give the bottle a good shake, then it sparkles */
+  .go[data-anim=polish] .art svg>:nth-child(-n+3) { transform-box: view-box; transform-origin: 32px 56px; animation-name: shake; }
+  .go[data-anim=polish] .art svg>:nth-child(4) { animation-name: sparkle; }
+  @keyframes shake { 0%,44%,100% { transform: none; } 6%,18%,30% { transform: rotate(-9deg) translateY(-2px); } 12%,24%,36% { transform: rotate(9deg) translateY(-2px); } }
+
+  /* Snow Day: the cloud drifts, it snows, and Dr. Frost's red button gets pressed */
+  .go[data-anim=snow] .art svg>:nth-child(1) { animation-name: drift; }
+  .go[data-anim=snow] .art svg>:nth-child(2) { animation-name: snowfall; animation-duration: 1s; animation-timing-function: linear; }
+  .go[data-anim=snow] .art svg>:nth-child(3) { animation-name: bigRedButton; }
+  @keyframes drift { 0%,100% { transform: none; } 50% { transform: translateX(-4px); } }
+  @keyframes snowfall { 0% { transform: translateY(-3px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+  @keyframes bigRedButton { 0%,60%,76%,100% { transform: none; } 66% { transform: scale(.7); } }
+
+  /* Goop Group: the goop jiggles, blinks, and its spores drift around it */
+  .go[data-anim=goop] .art svg>:nth-child(1) { animation-name: jiggle; }
+  .go[data-anim=goop] .art svg>:nth-child(2), .go[data-anim=goop] .art svg>:nth-child(3) { animation-name: blink; }
+  .go[data-anim=goop] .art svg>:nth-child(4) { animation-name: orbit; }
+  .go[data-anim=goop] .art svg>:nth-child(5) { animation-name: orbit; animation-direction: reverse; }
+  @keyframes jiggle { 0%,100% { transform: none; } 20% { transform: scale(1.1,.9); } 40% { transform: scale(.93,1.07); } 60% { transform: scale(1.04,.96); } 80% { transform: scale(.99,1.01); } }
+  @keyframes orbit { 0%,100% { transform: none; } 25% { transform: translate(3px,-3px); } 50% { transform: translate(0,-6px); } 75% { transform: translate(-3px,-3px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card.go .art svg, .card.go .art svg > * { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -267,7 +528,7 @@
       <div class="grid">
 
         <div class="cardWrap">
-          <div class="card live static">
+          <div class="card live static" data-anim="tug">
             <div class="art" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none" stroke="#ff6b7d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
                 <path d="M4 34c8-3 16-3 24 0s16 3 24 0 8-2 8-2"/>
@@ -289,12 +550,13 @@
           </div>
         </div>
 
-        <a class="card cs" href="https://ostromaj.github.io/gate-crash/">
+        <a class="card cs" data-anim="gate" href="https://ostromaj.github.io/gate-crash/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M16 14h16a18 18 0 0 1 0 36H16z"/>
               <path d="M4 24h12M4 40h12M50 32h10"/>
               <text x="23" y="37" fill="#3fd8e8" stroke="none" font-size="13" font-family="monospace" font-weight="700">&amp;</text>
+              <circle cx="4" cy="24" r="2.5" fill="#3fd8e8" stroke="none" opacity="0"/><circle cx="4" cy="40" r="2.5" fill="#3fd8e8" stroke="none" opacity="0"/><circle cx="51" cy="32" r="3" fill="#3fd8e8" stroke="none" opacity="0"/>
             </svg>
           </div>
           <div class="body">
@@ -306,7 +568,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/packet-thief/">
+        <a class="card cs" data-anim="packet" href="https://ostromaj.github.io/packet-thief/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="6" y="20" width="52" height="24" rx="4"/>
@@ -324,7 +586,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/Databasegame/">
+        <a class="card cs" data-anim="db" href="https://ostromaj.github.io/Databasegame/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <ellipse cx="32" cy="14" rx="20" ry="7"/>
@@ -341,7 +603,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/neuron-nursery/">
+        <a class="card cs" data-anim="neuron" href="https://ostromaj.github.io/neuron-nursery/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M32 18c14 0 20 10 20 20 0 10-8 16-20 16S12 48 12 38c0-10 6-20 20-20z"/>
@@ -359,7 +621,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/understanding-lol-dataset/">
+        <a class="card cs" data-anim="lol" href="https://ostromaj.github.io/understanding-lol-dataset/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="8" y="8" width="48" height="48" rx="3"/>
@@ -378,7 +640,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/robot_repair/">
+        <a class="card cs" data-anim="robot" href="https://ostromaj.github.io/robot_repair/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="16" y="14" width="32" height="22" rx="3"/>
@@ -397,13 +659,14 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/choo-choo-queue/">
+        <a class="card cs" data-anim="choo" href="https://ostromaj.github.io/choo-choo-queue/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="6" y="22" width="22" height="18" rx="3"/><rect x="32" y="16" width="24" height="24" rx="3"/>
               <path d="M40 16V10h8v6"/><path d="M28 32h4"/>
               <circle cx="12" cy="46" r="4"/><circle cx="22" cy="46" r="4"/><circle cx="38" cy="46" r="4"/><circle cx="50" cy="46" r="4"/>
               <path d="M2 54h60"/>
+              <circle cx="44" cy="6" r="3" opacity="0"/><circle cx="44" cy="6" r="3" opacity="0"/>
             </svg>
           </div>
           <div class="body">
@@ -415,7 +678,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/sort-circuit/">
+        <a class="card cs" data-anim="sort" href="https://ostromaj.github.io/sort-circuit/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M4 10v48M60 10v48"/>
@@ -434,7 +697,7 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/object-orchard/">
+        <a class="card cs" data-anim="orchard" href="https://ostromaj.github.io/object-orchard/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M32 58V34M32 42l-8-6M32 38l8-6"/>
@@ -452,13 +715,14 @@
           </div>
         </a>
 
-        <a class="card cs" href="https://ostromaj.github.io/ib-byte-escape/">
+        <a class="card cs" data-anim="byte" href="https://ostromaj.github.io/ib-byte-escape/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#3fd8e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="14" y="6" width="36" height="52" rx="3"/>
               <circle cx="42" cy="34" r="2.5" fill="#3fd8e8"/>
               <path d="M22 18h4v10h-4zM30 18h4"/>
               <path d="M30 24h4v4h-4z"/>
+              <rect x="14" y="6" width="36" height="52" rx="3" fill="#3fd8e8" stroke="none" opacity="0"/>
             </svg>
           </div>
           <div class="body">
@@ -482,7 +746,7 @@
       <div class="grid">
 
         <div class="cardWrap">
-          <div class="card live static">
+          <div class="card live static" data-anim="tug">
             <div class="art" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none" stroke="#ff6b7d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
                 <path d="M4 34c8-3 16-3 24 0s16 3 24 0 8-2 8-2"/>
@@ -504,7 +768,7 @@
           </div>
         </div>
 
-        <a class="card math" href="https://ostromaj.github.io/inverse-haunt/">
+        <a class="card math" data-anim="ghost" href="https://ostromaj.github.io/inverse-haunt/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#ff8f5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M14 56V28a18 18 0 0 1 36 0v28l-6-5-6 5-6-5-6 5-6-5z"/>
@@ -522,7 +786,7 @@
           </div>
         </a>
 
-        <a class="card math" href="https://ostromaj.github.io/slope-shift/">
+        <a class="card math" data-anim="slope" href="https://ostromaj.github.io/slope-shift/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#ff8f5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M6 52L58 14"/>
@@ -531,6 +795,7 @@
               <circle cx="34" cy="26" r="3" fill="#ff8f5c"/>
               <circle cx="46" cy="26" r="3" fill="#ff8f5c"/>
               <circle cx="52" cy="14" r="3" fill="#ff8f5c"/>
+              <circle cx="50" cy="46" r="3" fill="#ff8f5c" opacity="0"/>
             </svg>
           </div>
           <div class="body">
@@ -542,7 +807,7 @@
           </div>
         </a>
 
-        <a class="card math" href="https://ostromaj.github.io/Voronoi_zombies/">
+        <a class="card math" data-anim="voronoi" href="https://ostromaj.github.io/Voronoi_zombies/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#ff8f5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M6 22L24 30L32 8M24 30L28 50L8 58M28 50L56 42M32 8L44 26L56 42M44 26L58 18"/>
@@ -560,7 +825,7 @@
           </div>
         </a>
 
-        <a class="card math" href="https://ostromaj.github.io/compound-cove/">
+        <a class="card math" data-anim="cove" href="https://ostromaj.github.io/compound-cove/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#ff8f5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M4 50c6-4 12-4 18 0s12 4 18 0 12-4 18 0"/>
@@ -577,7 +842,7 @@
           </div>
         </a>
 
-        <a class="card math" href="https://ostromaj.github.io/normal-nebula/">
+        <a class="card math" data-anim="nebula" href="https://ostromaj.github.io/normal-nebula/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#ff8f5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M4 52h56"/>
@@ -606,7 +871,7 @@
       </div>
       <div class="grid">
 
-        <a class="card func" href="https://ostromaj.github.io/check-game/">
+        <a class="card func" data-anim="check" href="https://ostromaj.github.io/check-game/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#5fd68a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="4" y="16" width="56" height="32" rx="3"/>
@@ -624,7 +889,7 @@
           </div>
         </a>
 
-        <a class="card func" href="https://ostromaj.github.io/atm-practice/">
+        <a class="card func" data-anim="atm" href="https://ostromaj.github.io/atm-practice/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#5fd68a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="10" y="6" width="44" height="52" rx="5"/>
@@ -632,6 +897,7 @@
               <circle cx="21" cy="36" r="1.8" fill="#5fd68a"/><circle cx="29" cy="36" r="1.8" fill="#5fd68a"/><circle cx="37" cy="36" r="1.8" fill="#5fd68a"/>
               <circle cx="21" cy="43" r="1.8" fill="#5fd68a"/><circle cx="29" cy="43" r="1.8" fill="#5fd68a"/><circle cx="37" cy="43" r="1.8" fill="#5fd68a"/>
               <path d="M44 34v12M16 51h32"/>
+              <rect x="20" y="52" width="24" height="9" rx="1.5" fill="#5fd68a" fill-opacity=".35" opacity="0"/>
             </svg>
           </div>
           <div class="body">
@@ -654,7 +920,7 @@
       </div>
       <div class="grid">
 
-        <a class="card fun" href="https://ostromaj.github.io/biscuitmaker/">
+        <a class="card fun" data-anim="biscuit" href="https://ostromaj.github.io/biscuitmaker/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <ellipse cx="32" cy="40" rx="22" ry="10"/>
@@ -673,7 +939,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/Themostaddictinggame/">
+        <a class="card fun" data-anim="echoes" href="https://ostromaj.github.io/Themostaddictinggame/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <circle cx="16" cy="46" r="9" opacity=".35"/>
@@ -692,7 +958,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/one-more-run/">
+        <a class="card fun" data-anim="omr" href="https://ostromaj.github.io/one-more-run/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <circle cx="16" cy="46" r="8"/>
@@ -711,7 +977,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/pluck/">
+        <a class="card fun" data-anim="pluck" href="https://ostromaj.github.io/pluck/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <circle cx="32" cy="30" r="22" opacity=".3"/>
@@ -730,7 +996,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/DeepGlow/">
+        <a class="card fun" data-anim="deepglow" href="https://ostromaj.github.io/DeepGlow/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <circle cx="32" cy="26" r="18" opacity=".3"/>
@@ -750,13 +1016,13 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/wobble-waiter/">
+        <a class="card fun" data-anim="wobble" href="https://ostromaj.github.io/wobble-waiter/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M14 50h36"/>
               <path d="M32 50V56"/>
-              <rect x="22" y="40" width="20" height="10" rx="3" transform="rotate(-6 32 45)"/>
-              <circle cx="35" cy="31" r="7" transform="rotate(-6 32 45)" opacity=".75"/>
+              <g><rect x="22" y="40" width="20" height="10" rx="3" transform="rotate(-6 32 45)"/></g>
+              <g><circle cx="35" cy="31" r="7" transform="rotate(-6 32 45)" opacity=".75"/></g>
               <path d="M30 22l12-4 2 6-12 4z" fill="#f4c84a"/>
               <path d="M50 14c2 2 2 5 0 7M54 10c4 4 4 11 0 15" opacity=".55"/>
             </svg>
@@ -771,7 +1037,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/tardy/">
+        <a class="card fun" data-anim="tardy" href="https://ostromaj.github.io/tardy/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <path d="M10 46h30"/>
@@ -791,7 +1057,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/snooze/">
+        <a class="card fun" data-anim="snooze" href="https://ostromaj.github.io/snooze/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="10" y="24" width="38" height="24" rx="5"/>
@@ -810,7 +1076,7 @@
           </div>
         </a>
 
-        <a class="card fun" href="https://ostromaj.github.io/rug_clean/">
+        <a class="card fun" data-anim="rug" href="https://ostromaj.github.io/rug_clean/">
           <div class="art" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
               <rect x="14" y="16" width="36" height="34" rx="2"/>
@@ -830,7 +1096,7 @@
           </div>
         </a>
 
-        <a class="card fun gift" href="https://ostromaj.github.io/nail_game/">
+        <a class="card fun gift" data-anim="polish" href="https://ostromaj.github.io/nail_game/">
           <span class="new">NEW!</span>
           <svg class="bow" viewBox="0 0 104 78" aria-hidden="true">
             <path d="M52 40C40 18 14 6 8 18c-6 12 10 26 44 22z" fill="#ff5fa8" stroke="#c2185b" stroke-width="2.5"/>
@@ -857,7 +1123,7 @@
           </div>
         </a>
 
-        <a class="card fun snowy" href="https://ostromaj.github.io/snow_day/">
+        <a class="card fun snowy" data-anim="snow" href="https://ostromaj.github.io/snow_day/">
           <span class="new snowNew">NEW!</span>
           <div class="snowfall" aria-hidden="true"></div>
           <svg class="drift" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V14q20-14 46-6t52-2q30-10 60 0t56 2q26-10 50 0t36 8v18z" fill="#f3f9ff"/><path d="M0 16q20-12 46-5t52-2q30-9 60 0t56 2q26-9 50 0t36 8" stroke="#cfe6ff" stroke-width="3" fill="none"/><path d="M40 30v-6m70 6v-9m80 9v-7m60 7v-10" stroke="#e2f1ff" stroke-width="4" stroke-linecap="round"/></svg>
@@ -879,7 +1145,7 @@
         </a>
 
         <div class="cardWrap fun">
-          <div class="card fun static">
+          <div class="card fun static" data-anim="goop">
             <div class="art" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
                 <path d="M14 40c-6-10 2-24 16-24 10 0 16 6 20 14 5 10-2 20-14 20-6 0-8-3-12-3s-7 3-10-7z"/>
@@ -1061,6 +1327,32 @@ addEventListener('pageshow',function(){document.querySelectorAll('a.card.gift.op
   btn.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')release()});
   btn.addEventListener('click',function(e){e.preventDefault()});
   draw();
+})();
+</script>
+<script>
+/* Card art animations: play while hovered/focused, and once when a card first scrolls into view.
+   "go" only comes off on a 2-second boundary, when every icon animation is back at rest. */
+(function(){
+  var LOOP=2000;
+  function start(card){clearTimeout(card._stop);if(card._t0==null){card._t0=performance.now();card.classList.add('go')}}
+  function stop(card){if(card._t0==null)return;clearTimeout(card._stop);
+    var left=LOOP-((performance.now()-card._t0)%LOOP);
+    card._stop=setTimeout(function(){card.classList.remove('go');card._t0=null},left)}
+  var cards=document.querySelectorAll('.card[data-anim]');
+  cards.forEach(function(card){
+    var hot=card.closest('.cardWrap')||card;   /* Team Tug / Goop Group: hovering the Join/Host buttons counts too */
+    hot.addEventListener('mouseenter',function(){start(card)});
+    hot.addEventListener('mouseleave',function(){stop(card)});
+    hot.addEventListener('focusin',function(){start(card)});
+    hot.addEventListener('focusout',function(){stop(card)});
+  });
+  if('IntersectionObserver' in window){
+    var seen=new IntersectionObserver(function(list){
+      list.forEach(function(en){if(!en.isIntersecting)return;var card=en.target;seen.unobserve(card);
+        setTimeout(function(){start(card);if(!card.matches(':hover'))stop(card)},120+Math.random()*350)});
+    },{threshold:.6});
+    cards.forEach(function(c){seen.observe(c)});
+  }
 })();
 </script>
 </body>
