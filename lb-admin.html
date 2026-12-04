@@ -104,6 +104,7 @@
       <button data-g="snooze">Snooze</button>
       <button data-g="rugclean">Rug Clean</button>
       <button data-g="polish">Polish Parlor</button>
+      <button data-g="snowday">Snow Day</button>
     </div>
     <div class="row" style="margin-top:12px">
       <span class="label">Board</span>
@@ -146,9 +147,9 @@ const FIREBASE_CONFIG = {
   appId: '1:1031025453548:web:f2cbe587a32aaf8e01f8c9',
 };
 const V = '10.12.2';
-const GAMES = { biscuit: 'Biscuit Bake-Off', echoes: 'Echoes', onemorerun: 'One More Run', pluck: 'PLUCK', deepglow: 'DEEPGLOW', wobblewaiter: 'Wobble Waiter', tardy: 'Tardy', snooze: 'Snooze', rugclean: 'Rug Clean', polish: 'Polish Parlor' };
+const GAMES = { biscuit: 'Biscuit Bake-Off', echoes: 'Echoes', onemorerun: 'One More Run', pluck: 'PLUCK', deepglow: 'DEEPGLOW', wobblewaiter: 'Wobble Waiter', tardy: 'Tardy', snooze: 'Snooze', rugclean: 'Rug Clean', polish: 'Polish Parlor', snowday: 'Snow Day' };
 // DEEPGLOW stores 100000 minus finish seconds (higher = faster); show it as a time.
-const showScore = (game, s) => { if (game === 'rugclean') { const t = Math.max(0, (100000 - Number(s)) / 10); return Math.floor(t / 60) + ':' + String((t % 60).toFixed(1)).padStart(4, '0'); } if (game !== 'deepglow') return s; const t = Math.max(0, 100000 - Number(s)); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
+const showScore = (game, s) => { if (game === 'snowday') return (Number(s) / 10).toFixed(1) + ' in'; if (game === 'rugclean') { const t = Math.max(0, (100000 - Number(s)) / 10); return Math.floor(t / 60) + ':' + String((t % 60).toFixed(1)).padStart(4, '0'); } if (game !== 'deepglow') return s; const t = Math.max(0, 100000 - Number(s)); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let game = 'biscuit', board = '', user = null, fa, fd, auth, db;
