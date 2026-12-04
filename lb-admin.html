@@ -117,8 +117,8 @@
 
   <div class="panel">
     <table>
-      <thead><tr><th>#</th><th>Name</th><th>Score</th><th title="How long that run lasted, from pressing play to posting the score">Time played</th><th>Posted</th><th></th></tr></thead>
-      <tbody id="rows"><tr><td colspan="6" class="empty">Pick a game.</td></tr></tbody>
+      <thead><tr><th>#</th><th>Name</th><th>Score</th><th title="How long that run lasted, from pressing play to posting the score">Time played</th><th title="🚩 = worth a look">Check</th><th>Posted</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="empty">Pick a game.</td></tr></tbody>
     </table>
   </div>
 
@@ -271,10 +271,24 @@ async function loadBoards() {
   loadRows();
 }
 
+// Each game's speed limit from the Firebase rules: best possible score = rate x milliseconds played + base.
+// A score near that limit means someone played perfectly... or cheated. Rug Clean and Deep Glow use other checks.
+const PACE = { pluck: [1.5, 1000], onemorerun: [0.014, 15], echoes: [0.001, 5], wobblewaiter: [0.002, 3], biscuit: [0.02, 50], tardy: [0.08, 500], snooze: [1.5, 1100], polish: [0.05, 50], snowday: [0.05, 300] };
+function flags(g, x) {
+  const why = [];
+  if (x.secs == null) why.push('No run record to check it against (old score, cleared ticket, or posted before tickets existed)');
+  else {
+    const p = PACE[g];
+    if (p) { const lim = p[0] * x.secs * 1000 + p[1], pct = Math.round(x.s / lim * 100); if (pct >= 75) why.push(`Scored ${pct}% of the fastest possible for ${x.secs}s of play`); }
+    if (x.secs < 8 && g !== 'rugclean') why.push(`Run lasted only ${x.secs}s`);
+  }
+  return why;
+}
+const flagCell = (g, x) => { const w = flags(g, x); return w.length ? `<span title="${esc(w.join('\n'))}" style="cursor:help">🚩 <small style="color:var(--muted)">${esc(w[0].startsWith('No run') ? 'no record' : w[0].startsWith('Run lasted') ? 'too short' : 'too fast')}</small></span>` : '<span style="color:var(--muted)">✓</span>'; };
 const playTime = sec => sec == null ? '<span style="color:var(--muted)">—</span>' : sec < 60 ? sec + 's' : sec < 3600 ? Math.floor(sec / 60) + 'm ' + String(sec % 60).padStart(2, '0') + 's' : Math.floor(sec / 3600) + 'h ' + Math.floor(sec % 3600 / 60) + 'm';
 async function loadRows() {
   const tb = $('rows');
-  tb.innerHTML = '<tr><td colspan="6" class="empty">Loading…</td></tr>';
+  tb.innerHTML = '<tr><td colspan="7" class="empty">Loading…</td></tr>';
   try {
     const snap = await fd.get(r(board));
     const rows = [];
@@ -287,10 +301,11 @@ async function loadRows() {
     tb.innerHTML = rows.length ? rows.map((x, i) => `<tr>
         <td>${i + 1}</td><td>${esc(x.n)}</td><td class="num">${esc(showScore(game, x.s))}</td>
         <td class="num" title="${x.secs == null ? 'Run ticket is gone (older than 30 days, cleared, or posted before tickets existed)' : ''}">${playTime(x.secs)}</td>
+        <td>${flagCell(game, x)}</td>
         <td class="when">${x.t ? new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</td>
         <td style="text-align:right"><button class="danger" data-ban="${esc(x.id)}" data-name="${esc(x.n)}" ${user ? '' : 'disabled'} title="Delete this score and block this player from posting again">Ban</button> <button class="danger" data-del="${esc(x.id)}" data-name="${esc(x.n)}" ${user ? '' : 'disabled'}>Delete</button></td></tr>`).join('')
-      : `<tr><td colspan="6" class="empty">No scores on ${esc(boardLabel(board))} for ${esc(GAMES[game])}.</td></tr>`;
-  } catch (e) { tb.innerHTML = `<tr><td colspan="6" class="empty">${esc(explain(e))}</td></tr>`; }
+      : `<tr><td colspan="7" class="empty">No scores on ${esc(boardLabel(board))} for ${esc(GAMES[game])}.</td></tr>`;
+  } catch (e) { tb.innerHTML = `<tr><td colspan="7" class="empty">${esc(explain(e))}</td></tr>`; }
 }
 
 $('rows').onclick = async e => {
