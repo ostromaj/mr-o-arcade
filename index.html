@@ -149,6 +149,14 @@
     20%  { transform: translate(-6px,-14px) rotate(-14deg) scale(1.12); }
     100% { transform: translate(90px,260px) rotate(120deg) scale(.7); opacity: 0; }
   }
+  .card.snowy { position: relative; overflow: visible; }
+  .card.snowy .snowfall { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius); pointer-events: none; z-index: 3; }
+  .card.snowy .snowfall i { position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: .85; animation: cardSnow linear infinite; }
+  @keyframes cardSnow { to { transform: translate(var(--dx), 560px); } }
+  .card.snowy .drift { position: absolute; z-index: 4; left: -6px; right: -6px; top: -16px; width: calc(100% + 12px); height: 30px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .card.snowy .snowNew { position: absolute; z-index: 5; top: 20px; left: 10px; background: #3d8bff; color: #fff; font-family: "Press Start 2P", monospace; font-size: 10px; padding: 6px 8px; border-radius: 8px; }
+  .card.snowy:hover .snowfall i { animation-duration: 1.6s !important; }
+  @media (prefers-reduced-motion: reduce) { .card.snowy .snowfall i { animation: none; top: auto; } }
   @media (prefers-reduced-motion: reduce) { .card.gift.opening .bow { animation: none; opacity: 0; } .card.gift::before, .card.gift::after { transition: none; } }
 
 
@@ -849,6 +857,27 @@
           </div>
         </a>
 
+        <a class="card fun snowy" href="https://ostromaj.github.io/snow_day/">
+          <span class="new snowNew">NEW!</span>
+          <div class="snowfall" aria-hidden="true"></div>
+          <svg class="drift" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V14q20-14 46-6t52-2q30-10 60 0t56 2q26-10 50 0t36 8v18z" fill="#f3f9ff"/><path d="M0 16q20-12 46-5t52-2q30-9 60 0t56 2q26-9 50 0t36 8" stroke="#cfe6ff" stroke-width="3" fill="none"/><path d="M40 30v-6m70 6v-9m80 9v-7m60 7v-10" stroke="#e2f1ff" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M16 30a10 10 0 0 1 10-12 13 13 0 0 1 24 4 8 8 0 0 1-2 16H20a8 8 0 0 1-4-8z" fill="#dbeeff" stroke="#f4c84a"/>
+              <path d="M24 44v3m10-3v6m10-6v3M29 52v3m10-5v3" stroke="#fff"/>
+              <circle cx="50" cy="52" r="6" fill="#e23b3b" stroke="#f4c84a"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="topic">Winter chaos</div>
+            <h3>Snow Day</h3>
+            <p>You are the storm. Bury the town in snow, outsmart the plows and salt trucks, and make Dr. Frost press the big red button. Upgrade your cloud and chase the biggest storm ever.</p>
+            <div class="tags"><span>Solo</span><span>Phone or computer</span><span>Biggest storm</span><span>Saves progress</span></div>
+            <div class="plays" data-game="snowday"><b>0</b> PLAYS</div>
+            <div class="play">PLAY ▸</div>
+          </div>
+        </a>
+
         <div class="cardWrap fun">
           <div class="card fun static">
             <div class="art" aria-hidden="true">
@@ -965,6 +994,16 @@ document.querySelectorAll('a.card.gift').forEach(function(card){
     var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(function(){location.href=card.href},calm?150:900);
   });
+});
+
+/* Snow Day card: it snows on it */
+document.querySelectorAll('.card.snowy .snowfall').forEach(function(box){
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(var i=0;i<34;i++){var f=document.createElement('i');var r=2+Math.random()*4;
+    f.style.width=f.style.height=r+'px';f.style.left=(Math.random()*100)+'%';
+    if(still){f.style.top=(Math.random()*95)+'%'}else{f.style.setProperty('--dx',((Math.random()-.5)*40).toFixed(0)+'px');
+    f.style.animationDuration=(3+Math.random()*4).toFixed(2)+'s';f.style.animationDelay=(-Math.random()*7).toFixed(2)+'s'}
+    box.appendChild(f)}
 });
 addEventListener('pageshow',function(){document.querySelectorAll('a.card.gift.opening').forEach(function(c){c.classList.remove('opening')})});
 </script>
