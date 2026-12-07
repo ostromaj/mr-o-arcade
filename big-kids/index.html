@@ -1,6 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* locked until the passcode is entered on this device */try{if(localStorage.getItem('mro.bk')!=='1')document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<style>
+html.locked .wrap{display:none}
+#gate{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2a2140,#0d0a14 70%)}
+html.locked #gate{display:flex}
+#gate form{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:360px}
+#gate .lock{font-size:56px}
+#gate h2{margin:0;font-size:30px;color:#fff}
+#gate p{margin:0;color:#b8b0cc}
+#gate input{font:700 30px ui-monospace,monospace;letter-spacing:10px;text-align:center;width:240px;padding:12px;border-radius:14px;border:2px solid #ffffff40;background:#ffffff12;color:#fff}
+#gate input:focus{outline:3px solid #b49bff;outline-offset:2px}
+#gate button{font:700 18px system-ui,sans-serif;padding:12px 28px;border-radius:999px;border:0;background:#b49bff;color:#1a1330;cursor:pointer}
+#gate .err{color:#ff8f8f;min-height:22px}
+#gate.shake form{animation:gshake .35s}
+@keyframes gshake{25%{transform:translateX(-10px)}50%{transform:translateX(9px)}75%{transform:translateX(-6px)}}
+</style>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Big Kid Games · Mr. O's Arcade</title>
@@ -116,6 +133,29 @@
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-label="Enter passcode">
+  <form id="gateF" autocomplete="off">
+    <div class="lock">🔒</div>
+    <h2>Big Kid Games</h2>
+    <p>Ask Mr. O for the passcode.</p>
+    <input id="gateIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" aria-label="Passcode" autofocus>
+    <button type="submit">Unlock</button>
+    <div class="err" id="gateErr"></div>
+    <p style="font-size:14px"><a href="../" style="color:#b8b0cc;text-decoration:underline">← Back to the arcade</a></p>
+  </form>
+</div>
+<script>
+(function(){var H='d909de7dfc3b33ece258434d206d698f19f7ba522c8e9af5cf004866c9dd6920';
+  function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+  var tries=0,wait=0;
+  document.getElementById('gateF').addEventListener('submit',function(e){e.preventDefault();var g=document.getElementById('gate'),err=document.getElementById('gateErr'),inp=document.getElementById('gateIn');
+    if(Date.now()<wait){err.textContent='Too many tries. Wait a few seconds.';return}
+    sha('mro-bigkids:'+inp.value.trim()).then(function(h){
+      if(h===H){try{localStorage.setItem('mro.bk','1')}catch(x){}document.documentElement.classList.remove('locked')}
+      else{tries++;if(tries%3===0)wait=Date.now()+tries*2000;err.textContent='Nope. Try again.';inp.value='';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}
+    })});
+})();
+</script>
 <div class="wrap">
   <header>
     <div class="kicker">Mr. O's Arcade · after hours</div>
