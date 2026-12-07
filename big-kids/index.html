@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>/* locked until the passcode is entered on this device */try{if(localStorage.getItem('mro.bk')!=='1')document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<script>/* locked until a key that only the real passcode can make is found on this device */document.documentElement.classList.add('locked','checking')</script>
 <style>
 html.locked .wrap{display:none}
 #gate{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2a2140,#0d0a14 70%)}
 html.locked #gate{display:flex}
+html.checking #gate form{visibility:hidden}
 #gate form{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:360px}
 #gate .lock{font-size:56px}
 #gate h2{margin:0;font-size:30px;color:#fff}
@@ -171,6 +172,10 @@ html.locked #gate{display:flex}
 (function(){var q=['701f', '8a8', '85352573', 'd909de7d', '78b694fd913', 'f445bb95', 'fc3b33ec', 'e9766', 'e258434d', '0e3a85', '79ec', '206d698f', 'ba36845', '892e2', '680b9', '19f7ba52', 'd4fe208a7d', '2c8e9af5', 'bc1', '6ae089d1f74', 'cf004866', '98ae2', 'c9dd6920', '12c2', 'ce5717ed51', 'a326e0d70d7', 'df42', 'f6e1f'],z=[16, 25, 31, 40, 52, 58, 67, 73],w=['f438cffb3a86d79576e90e826776bdb78872f874e', '9f462aafb2be13f42f5374fa2f89c83756010849d6e288d2eccbf6', '594ef0684c56a2e0cee2e9fafb4813d520958502be50b19c16c0', '5e8ef9190e08ff5873c88884ecd9e48fa965f6a03716'],n=8;
   var K=function(){return z.map(function(v){return q[(v-7)/3]}).join('')};
   function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+  var V='2f73fcd36e686eda7b41037263381429e3e129a40c60e71a9399d20c9d9d196b';
+  (function(){var k='';try{k=localStorage.getItem('mro.bk')||''}catch(x){}
+    var done=function(ok){var d=document.documentElement;d.classList.remove('checking');if(ok)d.classList.remove('locked')};
+    if(!/^[0-9a-f]{64}$/.test(k)){done(false);return}sha('mro-bk-ok:'+k).then(function(h){done(h===V)}).catch(function(){done(false)})})();
   var tries=0,wait=0;
   function boo(){var J=document.getElementById('scare');J.classList.remove('msg');J.classList.add('on');
     try{var a=new (window.AudioContext||window.webkitAudioContext)(),t=a.currentTime;
@@ -182,7 +187,7 @@ html.locked #gate{display:flex}
   document.getElementById('gateF').addEventListener('submit',function(e){e.preventDefault();var g=document.getElementById('gate'),err=document.getElementById('gateErr'),inp=document.getElementById('gateIn');
     if(Date.now()<wait){err.textContent='Locked. Wait a few seconds.';return}
     sha('mro-bigkids:'+inp.value.trim()).then(function(h){
-      if(h===K()){try{localStorage.setItem('mro.bk','1')}catch(x){}document.documentElement.classList.remove('locked')}
+      if(h===K()){sha('mro-bk-key:'+inp.value.trim()).then(function(k){try{localStorage.setItem('mro.bk',k)}catch(x){}document.documentElement.classList.remove('locked')})}
       else{tries++;inp.value='';
         if(tries%3===0){wait=Date.now()+4500+tries*1000;err.textContent='';boo()}
         else{err.textContent='Nope. Try again.';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}}
