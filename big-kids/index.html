@@ -14,6 +14,15 @@ html.locked #gate{display:flex}
 #gate input:focus{outline:3px solid #b49bff;outline-offset:2px}
 #gate button{font:700 18px system-ui,sans-serif;padding:12px 28px;border-radius:999px;border:0;background:#b49bff;color:#1a1330;cursor:pointer}
 #gate .err{color:#ff8f8f;min-height:22px}
+#scare{position:fixed;inset:0;z-index:200;background:#020203;display:none;align-items:center;justify-content:center;overflow:hidden}
+#scare.on{display:flex}
+#sface{height:min(96vh,120vw);transform:scale(.04);opacity:0}
+#scare.on #sface{animation:slunge .14s cubic-bezier(.2,1.7,.4,1) forwards,sjit .06s linear .14s infinite}
+@keyframes slunge{to{transform:scale(1.25);opacity:1}}
+@keyframes sjit{0%{transform:scale(1.25) translate(0,0)}33%{transform:scale(1.25) translate(-12px,8px)}66%{transform:scale(1.25) translate(10px,-6px)}}
+#scare.msg #sface{animation:none;transform:scale(.45) translateY(-20%);opacity:.8;transition:transform .6s,opacity .6s}
+#stext{position:absolute;bottom:10vh;left:0;right:0;text-align:center;color:#d6463d;font:700 clamp(24px,4.5vw,52px) system-ui,sans-serif;opacity:0;transition:opacity .5s}
+#scare.msg #stext{opacity:1}
 #gate.shake form{animation:gshake .35s}
 @keyframes gshake{25%{transform:translateX(-10px)}50%{transform:translateX(9px)}75%{transform:translateX(-6px)}}
 </style>
@@ -133,26 +142,50 @@ html.locked #gate{display:flex}
 </style>
 </head>
 <body>
+<div id="scare" aria-hidden="true">
+  <svg id="sface" viewBox="0 0 300 380">
+    <defs><radialGradient id="sk" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#8b8f86"/><stop offset=".7" stop-color="#4a4d47"/><stop offset="1" stop-color="#1b1c1a"/></radialGradient></defs>
+    <path d="M150 10c78 0 122 60 122 150 0 110-52 210-122 210S28 270 28 160C28 70 72 10 150 10z" fill="url(#sk)"/>
+    <path d="M60 120q30-26 70 4M240 120q-30-26-70 4" stroke="#14110f" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="98" cy="160" rx="34" ry="44" fill="#050404"/><ellipse cx="202" cy="160" rx="34" ry="44" fill="#050404"/>
+    <circle cx="104" cy="170" r="5" fill="#c21d1d"/><circle cx="196" cy="170" r="5" fill="#c21d1d"/>
+    <path d="M140 210l10-24 10 24z" fill="#14110f"/>
+    <path d="M56 262q94 70 188 0q-20 64-94 72q-74-8-94-72z" fill="#050404"/>
+    <path d="M70 268l14 22 12-18 14 26 12-22 14 28 14-28 12 22 14-26 12 18 14-22" stroke="#c9c2a8" stroke-width="6" fill="none" stroke-linejoin="round"/>
+    <path d="M46 250q8 14 18 18M254 250q-8 14-18 18" stroke="#14110f" stroke-width="4" fill="none"/>
+  </svg>
+  <div id="stext">3 wrong guesses. I'm watching you. 👁️</div>
+</div>
 <div id="gate" role="dialog" aria-label="Enter passcode">
   <form id="gateF" autocomplete="off">
     <div class="lock">🔒</div>
     <h2>Big Kid Games</h2>
     <p>Ask Mr. O for the passcode.</p>
-    <input id="gateIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" aria-label="Passcode" autofocus>
+    <input id="gateIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="14" aria-label="Passcode" autofocus>
     <button type="submit">Unlock</button>
     <div class="err" id="gateErr"></div>
     <p style="font-size:14px"><a href="../" style="color:#b8b0cc;text-decoration:underline">← Back to the arcade</a></p>
   </form>
 </div>
 <script>
-(function(){var H='d909de7dfc3b33ece258434d206d698f19f7ba522c8e9af5cf004866c9dd6920';
+(function(){var q=['701f', '8a8', '85352573', 'd909de7d', '78b694fd913', 'f445bb95', 'fc3b33ec', 'e9766', 'e258434d', '0e3a85', '79ec', '206d698f', 'ba36845', '892e2', '680b9', '19f7ba52', 'd4fe208a7d', '2c8e9af5', 'bc1', '6ae089d1f74', 'cf004866', '98ae2', 'c9dd6920', '12c2', 'ce5717ed51', 'a326e0d70d7', 'df42', 'f6e1f'],z=[16, 25, 31, 40, 52, 58, 67, 73],w=['f438cffb3a86d79576e90e826776bdb78872f874e', '9f462aafb2be13f42f5374fa2f89c83756010849d6e288d2eccbf6', '594ef0684c56a2e0cee2e9fafb4813d520958502be50b19c16c0', '5e8ef9190e08ff5873c88884ecd9e48fa965f6a03716'],n=8;
+  var K=function(){return z.map(function(v){return q[(v-7)/3]}).join('')};
   function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
   var tries=0,wait=0;
+  function boo(){var J=document.getElementById('scare');J.classList.remove('msg');J.classList.add('on');
+    try{var a=new (window.AudioContext||window.webkitAudioContext)(),t=a.currentTime;
+      var n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*1.6,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.5);n.buffer=b;
+      var f=a.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(700,t+1.4);var g=a.createGain();g.gain.value=.9;n.connect(f).connect(g).connect(a.destination);n.start(t);
+      [0,1].forEach(function(j){var o=a.createOscillator(),h=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(j?1180:880,t);o.frequency.exponentialRampToValueAtTime(j?160:110,t+1.3);h.gain.setValueAtTime(.0001,t);h.gain.exponentialRampToValueAtTime(.35,t+.02);h.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(h).connect(a.destination);o.start(t);o.stop(t+1.5)});
+      var o2=a.createOscillator(),h2=a.createGain();o2.type='sine';o2.frequency.setValueAtTime(70,t);o2.frequency.exponentialRampToValueAtTime(30,t+1);h2.gain.setValueAtTime(.9,t);h2.gain.exponentialRampToValueAtTime(.0001,t+1.1);o2.connect(h2).connect(a.destination);o2.start(t);o2.stop(t+1.2)}catch(x){}
+    setTimeout(function(){J.classList.add('msg')},1700);setTimeout(function(){J.classList.remove('on','msg')},4200)}
   document.getElementById('gateF').addEventListener('submit',function(e){e.preventDefault();var g=document.getElementById('gate'),err=document.getElementById('gateErr'),inp=document.getElementById('gateIn');
-    if(Date.now()<wait){err.textContent='Too many tries. Wait a few seconds.';return}
+    if(Date.now()<wait){err.textContent='Locked. Wait a few seconds.';return}
     sha('mro-bigkids:'+inp.value.trim()).then(function(h){
-      if(h===H){try{localStorage.setItem('mro.bk','1')}catch(x){}document.documentElement.classList.remove('locked')}
-      else{tries++;if(tries%3===0)wait=Date.now()+tries*2000;err.textContent='Nope. Try again.';inp.value='';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}
+      if(h===K()){try{localStorage.setItem('mro.bk','1')}catch(x){}document.documentElement.classList.remove('locked')}
+      else{tries++;inp.value='';
+        if(tries%3===0){wait=Date.now()+4500+tries*1000;err.textContent='';boo()}
+        else{err.textContent='Nope. Try again.';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}}
     })});
 })();
 </script>
