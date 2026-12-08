@@ -50,6 +50,7 @@ html.checking #gate form{visibility:hidden}
     --cozy: #f0a35e;
     --tools: #b49bff;
     --adventure: #5cc8f0;
+    --music: #ff4f6d;
   }
   * { box-sizing: border-box; }
   body {
@@ -131,6 +132,7 @@ html.checking #gate form{visibility:hidden}
   .cozy { --accent: var(--cozy); }
   .tools { --accent: var(--tools); }
   .adventure { --accent: var(--adventure); }
+  .music { --accent: var(--music); }
 
   footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 50px; }
   footer a { text-decoration: underline; }
@@ -210,6 +212,7 @@ html.checking #gate form{visibility:hidden}
     <button data-f="mindless" aria-pressed="false">Mindless</button>
     <button data-f="chaos" aria-pressed="false">Chaos</button>
     <button data-f="cozy" aria-pressed="false">Cozy</button>
+    <button data-f="music" aria-pressed="false">Music</button>
     <button data-f="tools" aria-pressed="false">Class tools</button>
   </nav>
 
@@ -550,6 +553,38 @@ html.checking #gate form{visibility:hidden}
         <p class="desc">A volume buddy for the projector. Get too loud and he peeks up, gets grumpy, then has a full squeaky meltdown. Keep the room calm to grow your quiet streak.</p>
         <div class="tags"><span>Whole class</span><span>Uses the microphone</span><span>Quiet streak</span></div>
         <div class="foot"><span class="play">OPEN ▸</span></div>
+      </div>
+    </a>
+
+    <!-- ===== RHOADS PICKING LAB ===== -->
+    <a class="card music" data-g="music" href="https://ostromaj.github.io/randy/">
+      <div class="art" aria-hidden="true">
+        <span class="genre">Music</span><span class="genre">Guitar</span>
+        <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+          <defs><pattern id="rplDots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="4.5" fill="#f3efe6"/><circle cx="21" cy="21" r="4.5" fill="#f3efe6"/></pattern></defs>
+          <rect width="400" height="250" fill="#0a0a0a"/>
+          <rect width="400" height="250" fill="url(#rplDots)" opacity=".9"/>
+          <rect x="34" y="52" width="332" height="150" rx="16" fill="#0b0b0b" stroke="#f3efe6" stroke-width="3"/>
+          <g stroke="#6d6560" stroke-width="2"><path d="M60 78h280M60 96h280M60 114h280M60 132h280M60 150h280M60 168h280"/></g>
+          <g font-family="ui-monospace,monospace" font-size="15" font-weight="700" fill="#efe9df" text-anchor="middle">
+            <rect x="78" y="69" width="22" height="18" fill="#0b0b0b"/><text x="89" y="83">14</text>
+            <rect x="118" y="69" width="14" height="18" fill="#0b0b0b"/><text x="125" y="83">9</text>
+            <rect x="150" y="69" width="14" height="18" fill="#0b0b0b"/><text x="157" y="83">5</text>
+            <rect x="184" y="87" width="14" height="18" fill="#0b0b0b"/><text x="191" y="101">8</text>
+            <rect x="216" y="87" width="14" height="18" fill="#0b0b0b"/><text x="223" y="101">5</text>
+            <rect x="250" y="105" width="14" height="18" fill="#0b0b0b"/><text x="257" y="119">7</text>
+            <rect x="282" y="105" width="14" height="18" fill="#0b0b0b"/><text x="289" y="119">5</text>
+          </g>
+          <rect x="212" y="64" width="22" height="112" rx="4" fill="#ff4057" opacity=".55"/>
+          <g fill="#ff8a99" font-family="ui-monospace,monospace" font-size="14" text-anchor="middle"><text x="89" y="190">T</text><text x="191" y="190">&#8595;</text><text x="223" y="190">&#8593;</text><text x="257" y="190">&#8595;</text><text x="289" y="190">&#8593;</text></g>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Rhoads Picking Lab</h3>
+        <p class="line">Ten minutes a day. Thirty days. Faster hands.</p>
+        <p class="desc">A shred course for big 80s rock solos: tab that plays itself back at any speed, a session timer, a speed ladder, and breakdowns of Crazy Train, Mr. Crowley, Over the Mountain and more.</p>
+        <div class="tags"><span>Bring a guitar</span><span>30-day plan</span><span>Works unplugged</span></div>
+        <div class="foot"><span class="play">PRACTICE ▸</span></div>
       </div>
     </a>
 
