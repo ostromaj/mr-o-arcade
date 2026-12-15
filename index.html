@@ -730,6 +730,20 @@
   @keyframes dropFall { 0%,48% { opacity: 0; transform: none; } 52% { opacity: 1; } 90% { opacity: .9; transform: translateY(70px); } 100% { opacity: 0; transform: translateY(80px); } }
   @keyframes goopWobble { 0%,100% { transform: none; } 25% { transform: scaleY(1.35); } 50% { transform: scaleY(.85); } 75% { transform: scaleY(1.15); } }
 
+  /* Hue & Cry: a fan of paint chips that spreads open; the split circle turns while the sound wave swells */
+  .deco-hue { right: 4px; top: -34px; width: 70px; height: 52px; }
+  .deco-hue svg * { transform-box: view-box; transform-origin: 35px 50px; }
+  .deco-hue .c1 { transform: rotate(-34deg); } .deco-hue .c2 { transform: rotate(-11deg); } .deco-hue .c3 { transform: rotate(11deg); } .deco-hue .c4 { transform: rotate(34deg); }
+  .card.go .deco-hue .c1 { animation-name: chipA; } .card.go .deco-hue .c2 { animation-name: chipB; } .card.go .deco-hue .c3 { animation-name: chipC; } .card.go .deco-hue .c4 { animation-name: chipD; }
+  @keyframes chipA { 0%,75%,100% { transform: rotate(-34deg); } 35% { transform: rotate(0); } }
+  @keyframes chipB { 0%,75%,100% { transform: rotate(-11deg); } 35% { transform: rotate(0); } }
+  @keyframes chipC { 0%,75%,100% { transform: rotate(11deg); } 35% { transform: rotate(0); } }
+  @keyframes chipD { 0%,75%,100% { transform: rotate(34deg); } 35% { transform: rotate(0); } }
+  .go[data-anim=hue] .art svg>:nth-child(2) { animation-name: hueTurn; }
+  .go[data-anim=hue] .art svg>:nth-child(3) { animation-name: crySwell; }
+  @keyframes hueTurn { 0%,100% { transform: none; } 50% { transform: translateY(-3px); } }
+  @keyframes crySwell { 0%,100% { transform: none; } 25%,75% { transform: scaleY(1.6); } 50% { transform: scaleY(.5); } }
+
   @media (prefers-reduced-motion: reduce) {
     .deco, .deco *, .card.go[data-anim=echoes], .card.go[data-anim=snooze] .art { animation: none !important; }
   }
@@ -1433,6 +1447,24 @@
             <a class="teacher" href="https://ostromaj.github.io/goop-group/host.html">HOST ▸<small>Teacher screen</small></a>
           </div>
         </div>
+
+        <a class="card fun" data-anim="hue" href="https://ostromaj.github.io/color-sound-game/">
+          <div class="deco deco-hue" aria-hidden="true"><svg viewBox="0 0 70 52"><g stroke="#12101f" stroke-width="1.5"><rect class="c1" x="28" y="8" width="14" height="38" rx="3" fill="#d9573f"/><rect class="c2" x="28" y="8" width="14" height="38" rx="3" fill="#f4c84a"/><rect class="c3" x="28" y="8" width="14" height="38" rx="3" fill="#3fa96b"/><rect class="c4" x="28" y="8" width="14" height="38" rx="3" fill="#4a7fd6"/></g></svg></div>
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <circle cx="32" cy="32" r="22"/>
+              <path d="M10 32a22 22 0 0 1 44 0z" fill="#f4c84a"/>
+              <path d="M16 42q4-9 8 0t8 0 8 0 8 0"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="topic">Memory test</div>
+            <h3>Hue &amp; Cry</h3>
+            <p>You get a few seconds with a color, a sound, or both. Then it's gone, and you rebuild it from memory. Five rounds, 50 points, and your brain will lie to you.</p>
+            <div class="tags"><span>Solo</span><span>Phone or computer</span><span>Daily challenge</span><span>Challenge a friend</span></div>
+            <div class="play">PLAY ▸</div>
+          </div>
+        </a>
 
       </div>
     </section>
