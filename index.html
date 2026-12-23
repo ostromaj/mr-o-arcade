@@ -22,6 +22,7 @@
     --fun: #f4c84a;
     --func: #5fd68a;
     --live: #ff6b7d;
+    --team: #9d74ff;
     --radius: 18px;
   }
   * { box-sizing: border-box; }
@@ -79,6 +80,7 @@
     margin: 0; letter-spacing: .5px;
   }
   .section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+  #team .section-head h2 { color: var(--team); }
   #cs .section-head h2 { color: var(--cs); }
   #math .section-head h2 { color: var(--math); }
   #func .section-head h2 { color: var(--func); }
@@ -103,8 +105,11 @@
   .card.static:hover { transform: none; border-color: var(--line); background: var(--card); }
   .cardWrap { display: flex; flex-direction: column; gap: 10px; --accent: var(--live); }
   .cardWrap.fun { --accent: var(--fun); }
+  .card.team, .cardWrap.team { --accent: var(--team); }
   .cardWrap .card { flex: 1; }
   .cardLinks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cardLinks.three { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .cardLinks.three a { font-size: 10px; padding: 12px 4px; }
   .cardLinks a {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     padding: 12px 8px; border-radius: 12px; text-decoration: none; text-align: center;
@@ -730,6 +735,12 @@
   @keyframes dropFall { 0%,48% { opacity: 0; transform: none; } 52% { opacity: 1; } 90% { opacity: .9; transform: translateY(70px); } 100% { opacity: 0; transform: translateY(80px); } }
   @keyframes goopWobble { 0%,100% { transform: none; } 25% { transform: scaleY(1.35); } 50% { transform: scaleY(.85); } 75% { transform: scaleY(1.15); } }
 
+  /* Everybody Up: a helmeted climber hops up the pyramid steps */
+  .deco-eup { right: 10px; top: -30px; width: 62px; height: 46px; }
+  .deco-eup .hopper { transform-box: view-box; transform-origin: 0 0; }
+  .card.go .deco-eup .hopper { animation: eupClimb 2s ease-in-out infinite; }
+  .card.go .deco-eup .star { animation: twinkle 2s ease-in-out infinite; }
+  @keyframes eupClimb { 0%,100% { transform: none; } 14% { transform: translate(5px,-9px); } 28%,40% { transform: translate(10px,-8px); } 54% { transform: translate(15px,-17px); } 68%,82% { transform: translate(20px,-16px); } }
   /* Hue & Cry: a fan of paint chips that spreads open; the split circle turns while the sound wave swells */
   .deco-hue { right: 4px; top: -34px; width: 70px; height: 52px; }
   .deco-hue svg * { transform-box: view-box; transform-origin: 35px 50px; }
@@ -766,6 +777,7 @@
 
     <nav class="filters" aria-label="Filter games">
       <button type="button" data-filter="all" aria-pressed="true">All games</button>
+      <button type="button" data-filter="team" aria-pressed="false"><span class="dot" style="background:var(--team)"></span>Team games</button>
       <button type="button" data-filter="cs" aria-pressed="false"><span class="dot" style="background:var(--cs)"></span>IB Computer Science</button>
       <button type="button" data-filter="math" aria-pressed="false"><span class="dot" style="background:var(--math)"></span>IB Math AI</button>
       <button type="button" data-filter="func" aria-pressed="false"><span class="dot" style="background:var(--func)"></span>Functional Math</button>
@@ -773,21 +785,21 @@
   </header>
 
   <main>
-    <!-- ============ IB COMPUTER SCIENCE ============ -->
-    <section id="cs" data-group="cs">
+    <!-- ============ TEAM GAMES ============ -->
+    <section id="team" data-group="team">
       <div class="section-head">
-        <h2>IB COMPUTER SCIENCE</h2>
-        <p>2027 syllabus</p>
+        <h2>TEAM GAMES</h2>
+        <p>The whole class plays together</p>
       </div>
       <div class="grid">
 
-        <div class="cardWrap">
-          <div class="card live static" data-anim="tug">
-          <div class="deco deco-tug" aria-hidden="true"><svg class="rope" viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M0 9Q150 14 300 9" stroke="#b98d55" stroke-width="6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="M0 9Q150 14 300 9" stroke="#7a5630" stroke-width="6" stroke-dasharray="2 6" fill="none" vector-effect="non-scaling-stroke"/></svg><svg class="flag" viewBox="0 0 18 28"><path d="M9 6L3 26l6-4 6 4z" fill="#ff6b7d"/><circle cx="9" cy="7" r="5" fill="#ff6b7d" stroke="#7a5630" stroke-width="2"/></svg></div>
+        <div class="cardWrap team">
+          <div class="card team static" data-anim="tug">
+          <div class="deco deco-tug" aria-hidden="true"><svg class="rope" viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M0 9Q150 14 300 9" stroke="#b98d55" stroke-width="6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="M0 9Q150 14 300 9" stroke="#7a5630" stroke-width="6" stroke-dasharray="2 6" fill="none" vector-effect="non-scaling-stroke"/></svg><svg class="flag" viewBox="0 0 18 28"><path d="M9 6L3 26l6-4 6 4z" fill="#9d74ff"/><circle cx="9" cy="7" r="5" fill="#9d74ff" stroke="#7a5630" stroke-width="2"/></svg></div>
             <div class="art" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="#ff6b7d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#9d74ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
                 <path d="M4 34c8-3 16-3 24 0s16 3 24 0 8-2 8-2"/>
-                <circle cx="32" cy="34" r="5" fill="#ff6b7d"/>
+                <circle cx="32" cy="34" r="5" fill="#9d74ff"/>
                 <path d="M12 24v20M52 24v20" opacity=".55"/>
                 <path d="M8 18l4 4 4-4M48 18l4 4 4-4" opacity=".55"/>
               </svg>
@@ -796,14 +808,69 @@
               <div class="topic">Whole class · live team battle</div>
               <h3>Team Tug</h3>
               <p>A whole-class tug-of-war on the projector. Every right answer pulls the rope for your team, streaks pull harder, and 18 quick mini-games between rounds win bonus pulls.</p>
-              <div class="tags"><span>2–4 teams</span><span>Chromebook or phone</span><span>IB CS questions</span></div>
+              <div class="tags"><span>2–4 teams</span><span>Chromebook or phone</span><span>IB CS or Math AI questions</span></div>
+            </div>
+          </div>
+          <div class="cardLinks three">
+            <a class="student" href="https://ostromaj.github.io/team-tug/">JOIN ▸<small>Students</small></a>
+            <a class="teacher" href="https://ostromaj.github.io/team-tug/host.html?bank=ib-cs-sl-2027">HOST ▸<small>CS questions</small></a>
+            <a class="teacher" href="https://ostromaj.github.io/team-tug/host.html?bank=ib-math-ai-sl">HOST ▸<small>Math questions</small></a>
+          </div>
+        </div>
+
+        <div class="cardWrap team">
+          <div class="card team static" data-anim="goop">
+          <div class="deco deco-goop" aria-hidden="true"><i class="band"></i><i class="drip" style="left:16%;--w:9px;--h:10px;--d:0s"></i><i class="drip" style="left:50%;--w:12px;--h:17px;--d:-1.4s"></i><i class="drip" style="left:79%;--w:8px;--h:8px;--d:-2.6s"></i><b class="drop"></b></div>
+            <div class="art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#9d74ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M14 40c-6-10 2-24 16-24 10 0 16 6 20 14 5 10-2 20-14 20-6 0-8-3-12-3s-7 3-10-7z"/>
+                <circle cx="27" cy="31" r="3" fill="#9d74ff"/><circle cx="38" cy="30" r="3" fill="#9d74ff"/>
+                <circle cx="50" cy="14" r="4" opacity=".55"/><circle cx="8" cy="22" r="3" opacity=".55"/>
+              </svg>
+            </div>
+            <div class="body">
+              <div class="topic">Whole class · live 3D evolution</div>
+              <h3>Goop Group</h3>
+              <p>Build a goop, drop into a giant petri dish with the whole class, eat food and each other, and mutate as you grow. Getting eaten makes you weirder, not weaker.</p>
+              <div class="tags"><span>Live multiplayer</span><span>Chromebook or computer</span></div>
             </div>
           </div>
           <div class="cardLinks">
-            <a class="student" href="https://ostromaj.github.io/team-tug/">JOIN ▸<small>Students</small></a>
-            <a class="teacher" href="https://ostromaj.github.io/team-tug/host.html?bank=ib-cs-sl-2027">HOST ▸<small>Teacher screen</small></a>
+            <a class="student" href="https://ostromaj.github.io/goop-group/">JOIN ▸<small>Students</small></a>
+            <a class="teacher" href="https://ostromaj.github.io/goop-group/host.html">HOST ▸<small>Teacher screen</small></a>
           </div>
         </div>
+
+        <a class="card team" data-anim="eup" href="https://ostromaj.github.io/everybody-up/">
+          <div class="deco deco-eup" aria-hidden="true"><svg viewBox="0 0 62 46"><path d="M4 44h54M10 36h42M16 28h30M22 20h18" stroke="#c98a4a" stroke-width="4" stroke-linecap="round"/><path class="star" d="M52 4l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#f4c84a"/><g class="hopper"><circle cx="10" cy="36" r="5.5" fill="#f4c84a" stroke="#12101f" stroke-width="1.2"/><circle cx="10" cy="36" r="6.8" fill="none" stroke="#bfe7ff" stroke-width="1.3" opacity=".8"/><circle cx="8.3" cy="35.3" r=".9" fill="#12101f"/><circle cx="11.7" cy="35.3" r=".9" fill="#12101f"/></g></svg></div>
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#9d74ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M6 54h52M12 44h40M18 34h28M24 24h16"/>
+              <path d="M26 14h12l-2-5h-8z"/>
+              <circle cx="20" cy="39" r="3" fill="#9d74ff"/>
+              <circle cx="38" cy="29" r="3" fill="#9d74ff"/>
+              <path d="M54 10l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#9d74ff" stroke="none" opacity=".6"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="topic">Party game · live online</div>
+            <h3>Everybody Up</h3>
+            <p>Climb a space pyramid to the party at the top. Everyone gets a few letters, makes up the funniest phrase they can, and votes. Win the vote to climb, and watch out for meteor showers.</p>
+            <div class="tags"><span>Host a room or play bots</span><span>Phone or computer</span><span>Big screen mode</span></div>
+            <div class="play">PLAY ▸</div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ============ IB COMPUTER SCIENCE ============ -->
+    <section id="cs" data-group="cs">
+      <div class="section-head">
+        <h2>IB COMPUTER SCIENCE</h2>
+        <p>2027 syllabus</p>
+      </div>
+      <div class="grid">
 
         <a class="card cs" data-anim="gate" href="https://ostromaj.github.io/gate-crash/">
           <div class="deco deco-gate" aria-hidden="true"><svg viewBox="0 0 44 34"><g class="gr"><path d="M8 27a14 14 0 0 1 28 0z" fill="#8a5cf6"/><path d="M13 16l-4-9 8 5zM31 16l4-9-8 5z" fill="#8a5cf6"/><circle cx="17" cy="20" r="3.4" fill="#f1eefc"/><circle cx="27" cy="20" r="3.4" fill="#f1eefc"/><circle cx="17.8" cy="20.8" r="1.7" fill="#12101f"/><circle cx="27.8" cy="20.8" r="1.7" fill="#12101f"/><path d="M19 25q3 1.6 6 0" stroke="#12101f" stroke-width="1.5" fill="none" stroke-linecap="round"/></g><path d="M5 28h7M32 28h7" stroke="#8a5cf6" stroke-width="5" stroke-linecap="round"/><text class="b1" x="2" y="14" font-family="monospace" font-weight="700" font-size="11" fill="#3fd8e8" opacity="0">1</text><text class="b0" x="35" y="12" font-family="monospace" font-weight="700" font-size="11" fill="#3fd8e8" opacity="0">0</text></svg></div>
@@ -1009,30 +1076,6 @@
         <p>Applications &amp; Interpretation SL</p>
       </div>
       <div class="grid">
-
-        <div class="cardWrap">
-          <div class="card live static" data-anim="tug">
-          <div class="deco deco-tug" aria-hidden="true"><svg class="rope" viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M0 9Q150 14 300 9" stroke="#b98d55" stroke-width="6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="M0 9Q150 14 300 9" stroke="#7a5630" stroke-width="6" stroke-dasharray="2 6" fill="none" vector-effect="non-scaling-stroke"/></svg><svg class="flag" viewBox="0 0 18 28"><path d="M9 6L3 26l6-4 6 4z" fill="#ff6b7d"/><circle cx="9" cy="7" r="5" fill="#ff6b7d" stroke="#7a5630" stroke-width="2"/></svg></div>
-            <div class="art" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="#ff6b7d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M4 34c8-3 16-3 24 0s16 3 24 0 8-2 8-2"/>
-                <circle cx="32" cy="34" r="5" fill="#ff6b7d"/>
-                <path d="M12 24v20M52 24v20" opacity=".55"/>
-                <path d="M8 18l4 4 4-4M48 18l4 4 4-4" opacity=".55"/>
-              </svg>
-            </div>
-            <div class="body">
-              <div class="topic">Whole class · live team battle</div>
-              <h3>Team Tug</h3>
-              <p>A whole-class tug-of-war on the projector. Every right answer pulls the rope for your team, streaks pull harder, and 18 quick mini-games between rounds win bonus pulls.</p>
-              <div class="tags"><span>2–4 teams</span><span>Chromebook or phone</span><span>Math AI questions</span></div>
-            </div>
-          </div>
-          <div class="cardLinks">
-            <a class="student" href="https://ostromaj.github.io/team-tug/">JOIN ▸<small>Students</small></a>
-            <a class="teacher" href="https://ostromaj.github.io/team-tug/host.html?bank=ib-math-ai-sl">HOST ▸<small>Teacher screen</small></a>
-          </div>
-        </div>
 
         <a class="card math" data-anim="ghost" href="https://ostromaj.github.io/inverse-haunt/">
           <div class="deco deco-ghost" aria-hidden="true"><svg viewBox="0 0 58 58"><path d="M58 0L2 2 M58 0L8 26 M58 0L26 48 M58 0L52 56 M44.0 0.5Q47.7 2.7 45.6 6.5Q50.1 7.1 50.2 11.6Q54.4 10.0 56.5 13.9 M31.0 1.0Q35.4 5.9 34.0 12.5Q40.8 15.5 43.0 22.5Q50.1 21.8 55.1 26.8 M18.0 1.4Q23.2 9.2 22.5 18.5Q31.4 23.9 35.8 33.3Q45.8 33.7 53.7 39.8" stroke="rgba(241,238,252,.38)" stroke-width="1" fill="none"/><path class="thread" d="M40 8v15" stroke="rgba(241,238,252,.55)" stroke-width="1"/><g class="spider"><path d="M36 24l-4-3M36 27h-5M36 29l-3 3M44 24l4-3M44 27h5M44 29l3 3" stroke="#ff8f5c" stroke-width="1.4" stroke-linecap="round"/><circle cx="40" cy="27" r="4.5" fill="#12101f" stroke="#ff8f5c" stroke-width="1.3"/><circle cx="38.6" cy="26" r=".9" fill="#ff8f5c"/><circle cx="41.4" cy="26" r=".9" fill="#ff8f5c"/></g></svg></div>
@@ -1425,29 +1468,6 @@
           </div>
         </a>
 
-        <div class="cardWrap fun">
-          <div class="card fun static" data-anim="goop">
-          <div class="deco deco-goop" aria-hidden="true"><i class="band"></i><i class="drip" style="left:16%;--w:9px;--h:10px;--d:0s"></i><i class="drip" style="left:50%;--w:12px;--h:17px;--d:-1.4s"></i><i class="drip" style="left:79%;--w:8px;--h:8px;--d:-2.6s"></i><b class="drop"></b></div>
-            <div class="art" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="#f4c84a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M14 40c-6-10 2-24 16-24 10 0 16 6 20 14 5 10-2 20-14 20-6 0-8-3-12-3s-7 3-10-7z"/>
-                <circle cx="27" cy="31" r="3" fill="#f4c84a"/><circle cx="38" cy="30" r="3" fill="#f4c84a"/>
-                <circle cx="50" cy="14" r="4" opacity=".55"/><circle cx="8" cy="22" r="3" opacity=".55"/>
-              </svg>
-            </div>
-            <div class="body">
-              <div class="topic">Whole class · live 3D evolution</div>
-              <h3>Goop Group</h3>
-              <p>Build a goop, drop into a giant petri dish with the whole class, eat food and each other, and mutate as you grow. Getting eaten makes you weirder, not weaker.</p>
-              <div class="tags"><span>Live multiplayer</span><span>Chromebook or computer</span></div>
-            </div>
-          </div>
-          <div class="cardLinks">
-            <a class="student" href="https://ostromaj.github.io/goop-group/">JOIN ▸<small>Students</small></a>
-            <a class="teacher" href="https://ostromaj.github.io/goop-group/host.html">HOST ▸<small>Teacher screen</small></a>
-          </div>
-        </div>
-
         <a class="card fun" data-anim="hue" href="https://ostromaj.github.io/color-sound-game/">
           <div class="deco deco-hue" aria-hidden="true"><svg viewBox="0 0 70 52"><g stroke="#12101f" stroke-width="1.5"><rect class="c1" x="28" y="8" width="14" height="38" rx="3" fill="#d9573f"/><rect class="c2" x="28" y="8" width="14" height="38" rx="3" fill="#f4c84a"/><rect class="c3" x="28" y="8" width="14" height="38" rx="3" fill="#3fa96b"/><rect class="c4" x="28" y="8" width="14" height="38" rx="3" fill="#4a7fd6"/></g></svg></div>
           <div class="art" aria-hidden="true">
@@ -1474,8 +1494,9 @@
       <ul>
         <li><strong>Gate Crash:</strong> one person presses <em>Host a game</em> and reads out the 4-letter room code. Everyone else types it in and presses <em>Join</em>.</li>
         <li><strong>Packet Thief:</strong> type the same party code on the title screen to team up (up to 4). Add <code>?class=yourclass</code> to the link for a class leaderboard.</li>
-        <li><strong>Team Tug:</strong> your teacher opens the host screen on the board. Press <em>Join</em> on the Team Tug card (it's in both the CS and Math sections), type the 4-letter code and your first name.</li>
+        <li><strong>Team Tug:</strong> your teacher opens the host screen on the board. Press <em>Join</em> on the Team Tug card in Team games, type the 4-letter code and your first name.</li>
         <li><strong>Goop Group:</strong> your teacher opens the host screen on the board and keeps it open. Press <em>Join</em> on the Goop Group card, type the room code, build your goop and hit <em>Goop Group Up!</em></li>
+        <li><strong>Everybody Up:</strong> one person presses <em>Host a room</em> and reads out the room code. Everyone else types it in and presses <em>Join room</em>. Put <em>Big screen</em> on the board so the class can watch the pyramid.</li>
         <li>Your scores and personal bests are saved in your own browser, so use the same computer if you want to beat them.</li>
       </ul>
     </aside>
@@ -1506,7 +1527,7 @@
       });
     });
     var start = (location.hash || '').replace('#', '');
-    if (start === 'cs' || start === 'math' || start === 'func' || start === 'fun') apply(start);   // old #live links just show everything
+    if (start === 'team' || start === 'cs' || start === 'math' || start === 'func' || start === 'fun') apply(start);   // old #live links just show everything
   })();
 </script>
 <script type="module">
