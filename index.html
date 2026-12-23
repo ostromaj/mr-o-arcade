@@ -1668,5 +1668,33 @@ document.querySelectorAll('.card[data-anim=deepglow]').forEach(function(card){
   card.addEventListener('pointerleave',function(){card.classList.remove('lit');card.style.removeProperty('--mx');card.style.removeProperty('--my')});
 });
 </script>
+<!-- Holiday easter egg: type "santa" anywhere on the page. Switches itself off after Dec 30. -->
+<style>
+  #santa-fly { position: fixed; top: 14px; left: -300px; z-index: 9999; pointer-events: none; font-size: 40px; white-space: nowrap; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); animation: santa-fly 7s linear forwards; }
+  #santa-fly .bubble { position: absolute; left: 0; top: -40px; background: #fff; color: #b3121f; font: 700 18px system-ui, sans-serif; padding: 4px 12px; border-radius: 14px; white-space: nowrap; }
+  @keyframes santa-fly { from { left: -300px; } to { left: 100vw; } }
+</style>
+<script>
+(function(){
+  if (new Date() >= new Date(2026, 11, 31)) return; /* Dec 31, 2026 local: stop */
+  var buf = '', busy = false;
+  document.addEventListener('keydown', function(e){
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    buf = (buf + e.key.toLowerCase()).slice(-5);
+    if (buf === 'santa' && !busy) { buf = ''; fly(); }
+  });
+  function fly(){
+    busy = true;
+    var s = document.createElement('div');
+    s.id = 'santa-fly';
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<span class="bubble">Ho Ho Ho!</span>🎅🛷🦌🦌🦌';
+    document.body.appendChild(s);
+    s.addEventListener('animationend', function(){ s.remove(); busy = false; });
+  }
+})();
+</script>
 </body>
 </html>
